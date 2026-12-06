@@ -506,6 +506,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			"Hold Shift/Alt to Increase/Decrease move by 4x",
 			"",
 			"F12 - Preview Chart",
+			"F3 - AI Chat",
 			"Enter - Playtest Chart",
 			"Space - Stop/Resume song",
 			"",
@@ -849,6 +850,11 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		var lastTime:Float = Conductor.songPosition;
 		outputAlpha = Math.max(0, outputAlpha - elapsed);
 		var holdingAlt:Bool = FlxG.keys.pressed.ALT;
+		if (FlxG.keys.justPressed.F3 && subState == null && PsychUIInputText.focusOn == null)
+		{
+			openSubState(new substates.AiChatSubState(backend.ai.AiActions.contextFromPlay()));
+			return;
+		}
 		if(FlxG.sound.music != null)
 		{
 			if(PsychUIInputText.focusOn == null) //If not typing anything

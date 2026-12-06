@@ -869,6 +869,13 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		}
 		ClientPrefs.toggleVolumeKeys(true);
 
+		if (FlxG.keys.justPressed.F3 && subState == null)
+		{
+			var chatContext:backend.ai.AiActions.AiContext = backend.ai.AiActions.contextFromPlay();
+			chatContext.character = _char;
+			openSubState(new substates.AiChatSubState(chatContext));
+		}
+
 		var shiftMult:Float = 1;
 		var ctrlMult:Float = 1;
 		var shiftMultBig:Float = 1;

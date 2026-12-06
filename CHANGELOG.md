@@ -29,6 +29,14 @@ Restored from Psych Engine 1.0.4 (tag `1.0.4`). License remains Apache-2.0. Orig
 - Main menu **REPLAYS** (also the R key, or Q in Freeplay) lists them. ENTER watches a run with a REPLAY watermark, pause, and playback at 0.5x, 1x, and 2x (keys 1, 2, and 3).
 - A replay is skipped when the chart file's hash no longer matches. Botplay runs are not recorded. HTML5 cannot write the folder.
 
+### AI Chat
+- Main menu **AI CHAT** (C), and F3 in the chart editor and character editor, open a chat with history, scrolling, and a text box.
+- Options → AI Chat stores an OpenAI-compatible base URL, model, and API key in the local save. `ai-config.json` (gitignored; see `ai-config.example.json`) overrides it. No key and network errors stay in the chat. Keys are not written into the repo.
+- `assets/shared/data/ai-tools.json` lists graphics programs and FL Studio. A `tools.json` beside the game can replace or add entries, including a large list. The chat can search them. Windows install paths are checked, and bare names are resolved on `PATH`.
+- The assistant can ask to open a program, a character or stage image, a song instrumental, or a chart exported to MIDI. Every launch asks first. The executable comes from the registry, and the file must be inside the game folder.
+- FL Studio can open that audio or MIDI file. It cannot be driven remotely.
+- The browser build keeps the chat UI. Launching programs and writing MIDI are desktop-only, and browsers usually block the provider call.
+
 ### Docs
 - `docs/MODDING.md` documents song, character, week, and stage files, plus where Lua and HScript files are loaded from.
 

@@ -108,6 +108,10 @@ class MainMenuState extends MusicBeatState
 		fnfVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(fnfVer);
 
+		aiButton = new FlxText(FlxG.width - 220, FlxG.height - 52, 200, 'AI CHAT', 16);
+		aiButton.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		aiButton.scrollFactor.set();
+		add(aiButton);
 		replayButton = new FlxText(FlxG.width - 220, FlxG.height - 28, 200, 'REPLAYS', 16);
 		replayButton.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		replayButton.scrollFactor.set();
@@ -153,6 +157,7 @@ class MainMenuState extends MusicBeatState
 
 	var selectedSomethin:Bool = false;
 	var replayButton:FlxText;
+	var aiButton:FlxText;
 
 	var timeNotMoving:Float = 0;
 	override function update(elapsed:Float)
@@ -272,6 +277,15 @@ class MainMenuState extends MusicBeatState
 				FlxG.mouse.visible = false;
 				FlxG.sound.play(Paths.sound('cancelMenu'));
 				MusicBeatState.switchState(new TitleState());
+			}
+
+			if (FlxG.keys.justPressed.C || (FlxG.mouse.justPressed && aiButton != null && FlxG.mouse.overlaps(aiButton)))
+			{
+				selectedSomethin = true;
+				FlxG.mouse.visible = false;
+				FlxG.sound.play(Paths.sound('confirmMenu'));
+				MusicBeatState.switchState(new AiChatState());
+				return;
 			}
 
 			var openReplays:Bool = FlxG.keys.justPressed.R;

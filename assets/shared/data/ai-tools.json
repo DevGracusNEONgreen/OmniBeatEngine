@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "tools": [
+    {"id": "aseprite", "name": "Aseprite", "category": "graphics", "args": ["{file}"], "windows": ["C:/Program Files/Aseprite/Aseprite.exe", "C:/Program Files (x86)/Aseprite/Aseprite.exe", "%LOCALAPPDATA%/Programs/Aseprite/Aseprite.exe"], "linux": ["aseprite"], "mac": ["/Applications/Aseprite.app/Contents/MacOS/aseprite"]},
+    {"id": "gimp", "name": "GIMP", "category": "graphics", "args": ["{file}"], "windows": ["C:/Program Files/GIMP 2/bin/gimp-2.10.exe", "C:/Program Files/GIMP 3/bin/gimp.exe"], "linux": ["gimp"], "mac": ["/Applications/GIMP.app/Contents/MacOS/gimp"]},
+    {"id": "krita", "name": "Krita", "category": "graphics", "args": ["{file}"], "windows": ["C:/Program Files/Krita (x64)/bin/krita.exe"], "linux": ["krita"], "mac": ["/Applications/krita.app/Contents/MacOS/krita"]},
+    {"id": "photoshop", "name": "Photoshop", "category": "graphics", "args": ["{file}"], "windows": ["C:/Program Files/Adobe/Adobe Photoshop 2026/Photoshop.exe", "C:/Program Files/Adobe/Adobe Photoshop 2025/Photoshop.exe", "C:/Program Files/Adobe/Adobe Photoshop 2024/Photoshop.exe", "C:/Program Files/Adobe/Adobe Photoshop 2023/Photoshop.exe"], "linux": [], "mac": ["/Applications/Adobe Photoshop 2025/Adobe Photoshop 2025.app/Contents/MacOS/Adobe Photoshop 2025"]},
+    {"id": "paintnet", "name": "Paint.NET", "category": "graphics", "args": ["{file}"], "windows": ["C:/Program Files/paint.net/PaintDotNet.exe", "%LOCALAPPDATA%/Programs/paint.net/PaintDotNet.exe"], "linux": [], "mac": []},
+    {"id": "inkscape", "name": "Inkscape", "category": "graphics", "args": ["{file}"], "windows": ["C:/Program Files/Inkscape/bin/inkscape.exe"], "linux": ["inkscape"], "mac": ["/Applications/Inkscape.app/Contents/MacOS/inkscape"]},
+    {"id": "blender", "name": "Blender", "category": "graphics", "args": ["{file}"], "windows": ["C:/Program Files/Blender Foundation/Blender 4.4/blender.exe", "C:/Program Files/Blender Foundation/Blender 4.3/blender.exe", "C:/Program Files/Blender Foundation/Blender 4.2/blender.exe"], "linux": ["blender"], "mac": ["/Applications/Blender.app/Contents/MacOS/Blender"]},
+    {"id": "clip-studio", "name": "Clip Studio Paint", "category": "graphics", "args": ["{file}"], "windows": ["C:/Program Files/CELSYS/CLIP STUDIO 1.5/CLIP STUDIO PAINT/CLIPStudioPaint.exe"], "linux": [], "mac": ["/Applications/CLIP STUDIO PAINT.app/Contents/MacOS/CLIP STUDIO PAINT"]},
+    {"id": "paint-tool-sai", "name": "Paint Tool SAI", "category": "graphics", "args": ["{file}"], "windows": ["C:/Program Files/Systemax/SAI2/sai2.exe", "C:/Program Files (x86)/Systemax/SAI2/sai2.exe"], "linux": [], "mac": []},
+    {"id": "mspaint", "name": "Paint", "category": "graphics", "args": ["{file}"], "windows": ["C:/Windows/System32/mspaint.exe"], "linux": [], "mac": []},
+    {"id": "fl-studio", "name": "FL Studio", "category": "audio", "args": ["{file}"], "windows": ["C:/Program Files/Image-Line/FL Studio 2025/FL64.exe", "C:/Program Files/Image-Line/FL Studio 2024/FL64.exe", "C:/Program Files/Image-Line/FL Studio 21/FL64.exe", "C:/Program Files/Image-Line/FL Studio 20/FL64.exe"], "linux": [], "mac": ["/Applications/FL Studio 21.app/Contents/MacOS/FL Studio 21"]}
+  ]
+}

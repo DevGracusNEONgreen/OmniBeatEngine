@@ -8,6 +8,9 @@ art/buildScripts/test_x64-debug-officialrelease.bat
 ### VS Code
 export/*
 replays/
+exports/
+/ai-config.json
+/tools.json
 .vscode/*
 .haxelib/
 *.code-workspace

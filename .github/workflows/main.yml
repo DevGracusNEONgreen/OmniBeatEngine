@@ -49,6 +49,7 @@ jobs:
         run: |
           haxe -cp source -cp tests -D omnibeat_unit_test --run ChartNavigationTest
           haxe -cp source -cp tests -D omnibeat_unit_test --run ReplayTimingTest
+          haxe -cp source -cp tests -D omnibeat_unit_test --run AiToolsTest
 
       - name: Compile Linux
         env:

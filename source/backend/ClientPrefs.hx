@@ -76,6 +76,9 @@ import states.TitleState;
 	public var guitarHeroSustains:Bool = true;
 	public var discordRPC:Bool = true;
 	public var replayAutoSave:Bool = true;
+	public var aiBaseUrl:String = 'https://api.openai.com/v1';
+	public var aiModel:String = 'gpt-4o-mini';
+	public var aiApiKey:String = '';
 	public var loadingScreen:Bool = true;
 	public var language:String = 'en-US';
 }

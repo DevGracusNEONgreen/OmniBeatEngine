@@ -23,6 +23,18 @@ GitHub Actions builds both of those targets on Ubuntu. See [`.github/workflows/m
 
 `lime build linux -D officialBuild` also packs the base-game weeks and video cutscenes. That flag needs libvlc. The default CI build does not pass it.
 
+## AI Chat
+
+The main menu **AI CHAT** entry (also the C key) opens a chat. In the chart editor and the character editor, F3 opens the same chat over the editor.
+
+The chat talks to an OpenAI-compatible completions endpoint. Set the base URL, model, and API key in Options → AI Chat. Those values stay in the local save. A file named `ai-config.json` next to the game overrides them. Copy `ai-config.example.json` and fill in the key there if you prefer a file. Do not commit a real key. With no key, the chat explains how to add one and does not call the network. If the provider cannot be reached, the error is shown in the transcript.
+
+Programs are a data file, not a hardcoded list. The built-in presets are in `assets/shared/data/ai-tools.json` (Aseprite, GIMP, Krita, Photoshop, Paint.NET, Inkscape, Blender, Clip Studio Paint, Paint Tool SAI, Paint, and FL Studio). A `tools.json` next to the game replaces presets with the same `id` and adds the rest, so the list can grow to as many programs as you want. Each entry has `id`, `name`, `category` (`graphics` or `audio`), `args` such as `["{file}"]`, and `windows`, `linux`, and `mac` path lists. Windows paths can use `%LOCALAPPDATA%`. Bare names are looked up on `PATH`.
+
+The assistant can ask to search that list, open a character or stage image, open a song's instrumental, or export the chart to MIDI and open it. You confirm every launch. The executable is only one from the registry, and the file has to sit inside the game folder. The desktop build starts the program and returns immediately. The browser build keeps the chat but does not launch programs or write MIDI. A browser also usually blocks a direct call to the provider, so use the desktop build for the API.
+
+FL Studio has no general remote-control API. The integration can open an audio file or a MIDI export in FL Studio. It cannot press buttons inside FL Studio, change the piano roll, or mix the project.
+
 ## Replays
 
 With **Save Replays** on (Gameplay settings, on by default), finishing a song writes `replays/<chart>-<time>.json` in the working directory. The file stores the song, difficulty, an MD5 of the chart, score, accuracy, rating, date, and every note-key press and release with its song-position time in milliseconds.

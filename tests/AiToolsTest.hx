@@ -1,0 +1,69 @@
+class AiToolsTest
+{
+	static var failed:Int = 0;
+
+	static function eq(name:String, got:Dynamic, expect:Dynamic)
+	{
+		if (got != expect)
+		{
+			Sys.println('FAIL $name: got $got expected $expect');
+			failed++;
+		}
+		else
+			Sys.println('ok   $name');
+	}
+
+	static function main()
+	{
+		var raw = '{"tools":[{"id":"aseprite","name":"Aseprite","category":"graphics","args":["{file}"],"windows":["%LOCALAPPDATA%/Aseprite.exe"],"linux":["aseprite"],"mac":[]}]}';
+		var tools = backend.ai.ToolIndex.parse(raw);
+		eq('parsed one tool', tools.length, 1);
+		eq('tool id', tools[0].id, 'aseprite');
+
+		var extra = backend.ai.ToolIndex.parse('{"tools":[{"id":"aseprite","name":"Aseprite Nightly","category":"graphics","args":["--batch","{file}"],"windows":[],"linux":["/opt/aseprite"],"mac":[]},{"id":"krita","name":"Krita","category":"graphics","args":["{file}"],"windows":[],"linux":["krita"],"mac":[]}]}');
+		var merged = backend.ai.ToolIndex.merge(tools, extra);
+		eq('merge keeps two', merged.length, 2);
+		eq('merge replaces id', backend.ai.ToolIndex.find(merged, 'aseprite').name, 'Aseprite Nightly');
+
+		var found = backend.ai.ToolIndex.search(merged, 'kri', 'graphics', 10);
+		eq('search hit', found.length, 1);
+		eq('search name', found[0].id, 'krita');
+		eq('search limit', backend.ai.ToolIndex.search(merged, '', '', 1).length, 1);
+		eq('search category miss', backend.ai.ToolIndex.search(merged, '', 'audio', 10).length, 0);
+
+		var expanded = backend.ai.ToolIndex.expandEnv('%LOCALAPPDATA%/Aseprite.exe', function(name) return name == 'LOCALAPPDATA' ? 'C:/Users/me/AppData/Local' : null);
+		eq('env expand', expanded, 'C:/Users/me/AppData/Local/Aseprite.exe');
+
+		var picked = backend.ai.ToolIndex.firstExisting(['missing', 'found.exe'], function(path) return path == 'found.exe');
+		eq('first existing', picked, 'found.exe');
+
+		var args = backend.ai.ToolIndex.substitute(['--batch', '{file}'], 'sprites/bf.png');
+		eq('arg 0', args[0], '--batch');
+		eq('arg file', args[1], 'sprites/bf.png');
+		eq('skip empty file token', backend.ai.ToolIndex.substitute(['{file}'], '').length, 0);
+
+		eq('child path allowed', backend.ai.ToolIndex.isInside('/game', '/game/assets/bf.png'), true);
+		eq('root itself allowed', backend.ai.ToolIndex.isInside('/game', '/game'), true);
+		eq('escape rejected', backend.ai.ToolIndex.isInside('/game', '/etc/passwd'), false);
+		eq('prefix trick rejected', backend.ai.ToolIndex.isInside('/game', '/game-other/file.png'), false);
+
+		var notes = [{timeMs: 0.0, lengthMs: 500.0, lane: 0, player: true}];
+		var midi = backend.ai.MidiWriter.build(notes, 120);
+		eq('midi header', midi.getString(0, 4), 'MThd');
+		eq('midi track', midi.getString(14, 4), 'MTrk');
+		var sawNoteOn:Bool = false;
+		for (i in 0...midi.length)
+			if (midi.get(i) == 0x90)
+				sawNoteOn = true;
+		eq('contains note on', sawNoteOn, true);
+		eq('lane pitch', backend.ai.MidiWriter.pitchForLane(2), 64);
+		eq('zero ms is tick 0', backend.ai.MidiWriter.msToTick(0, 120), 0);
+
+		if (failed > 0)
+		{
+			Sys.println('$failed failed');
+			Sys.exit(1);
+		}
+		Sys.println('all passed');
+	}
+}

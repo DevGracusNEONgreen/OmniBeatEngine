@@ -91,9 +91,10 @@ This defines `BASE_GAME_FILES` and `VIDEOS_ALLOWED`, so the export contains the 
 ```bash
 haxe -cp source -cp tests -D omnibeat_unit_test --run ChartNavigationTest
 haxe -cp source -cp tests -D omnibeat_unit_test --run ReplayTimingTest
+haxe -cp source -cp tests -D omnibeat_unit_test --run AiToolsTest
 ```
 
-That checks the chart editor's section lookup and the replay timing rules. Neither needs lime. The `omnibeat_unit_test` flag skips the engine's global imports so the tests can run without OpenFL.
+That checks the chart editor's section lookup, the replay timing rules, and the AI tool registry and MIDI export. None of them need lime. The `omnibeat_unit_test` flag skips the engine's global imports so the tests can run without OpenFL.
 
 ## Problems
 
