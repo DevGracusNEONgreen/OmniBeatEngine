@@ -1,6 +1,7 @@
 package substates;
 
 import backend.WeekData;
+import backend.Replay;
 
 import objects.Character;
 import flixel.FlxObject;
@@ -166,7 +167,9 @@ class GameOverSubstate extends MusicBeatSubstate
 				PlayState.chartingMode = false;
 	
 				Mods.loadTopMod();
-				if (PlayState.isStoryMode)
+				if (Replay.watching)
+					MusicBeatState.switchState(Replay.menuState());
+				else if (PlayState.isStoryMode)
 					MusicBeatState.switchState(new StoryMenuState());
 				else
 					MusicBeatState.switchState(new FreeplayState());

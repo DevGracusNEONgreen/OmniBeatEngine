@@ -107,6 +107,11 @@ class MainMenuState extends MusicBeatState
 		fnfVer.scrollFactor.set();
 		fnfVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(fnfVer);
+
+		replayButton = new FlxText(FlxG.width - 220, FlxG.height - 28, 200, 'REPLAYS', 16);
+		replayButton.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		replayButton.scrollFactor.set();
+		add(replayButton);
 		changeItem();
 
 		#if ACHIEVEMENTS_ALLOWED
@@ -147,6 +152,7 @@ class MainMenuState extends MusicBeatState
 	}
 
 	var selectedSomethin:Bool = false;
+	var replayButton:FlxText;
 
 	var timeNotMoving:Float = 0;
 	override function update(elapsed:Float)
@@ -266,6 +272,18 @@ class MainMenuState extends MusicBeatState
 				FlxG.mouse.visible = false;
 				FlxG.sound.play(Paths.sound('cancelMenu'));
 				MusicBeatState.switchState(new TitleState());
+			}
+
+			var openReplays:Bool = FlxG.keys.justPressed.R;
+			if (!openReplays && FlxG.mouse.justPressed && replayButton != null && FlxG.mouse.overlaps(replayButton))
+				openReplays = true;
+			if (openReplays)
+			{
+				selectedSomethin = true;
+				FlxG.mouse.visible = false;
+				FlxG.sound.play(Paths.sound('confirmMenu'));
+				MusicBeatState.switchState(new ReplaySelectState(false));
+				return;
 			}
 
 			if (controls.ACCEPT || (FlxG.mouse.justPressed && allowMouse))

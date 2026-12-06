@@ -24,6 +24,11 @@ Restored from Psych Engine 1.0.4 (tag `1.0.4`). License remains Apache-2.0. Orig
 - G opens that dialog while you are not typing in a text field. F1 still toggles the help overlay, and the help text now says so.
 - The section lookup used by that dialog is `backend.ChartNavigation.sectionIndexAtTime`, covered by `tests/ChartNavigationTest.hx`.
 
+### Replays
+- Gameplay option **Save Replays** (on by default) writes `replays/<chart>-<time>.json` after each song. Each file has the song, difficulty, chart MD5, score, accuracy, rating, date, and note-key presses and releases with song-position timestamps.
+- Main menu **REPLAYS** (also the R key, or Q in Freeplay) lists them. ENTER watches a run with a REPLAY watermark, pause, and playback at 0.5x, 1x, and 2x (keys 1, 2, and 3).
+- A replay is skipped when the chart file's hash no longer matches. Botplay runs are not recorded. HTML5 cannot write the folder.
+
 ### Docs
 - `docs/MODDING.md` documents song, character, week, and stage files, plus where Lua and HScript files are loaded from.
 

@@ -45,8 +45,10 @@ jobs:
           sh setup/unix.sh
           haxelib list
 
-      - name: Chart navigation tests
-        run: haxe -cp source -cp tests --run ChartNavigationTest
+      - name: Unit tests
+        run: |
+          haxe -cp source -cp tests -D omnibeat_unit_test --run ChartNavigationTest
+          haxe -cp source -cp tests -D omnibeat_unit_test --run ReplayTimingTest
 
       - name: Compile Linux
         env:

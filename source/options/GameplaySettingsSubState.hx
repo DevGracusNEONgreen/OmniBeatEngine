@@ -106,6 +106,12 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		option.changeValue = 0.1;
 		addOption(option);
 
+		var option:Option = new Option('Save Replays',
+			"After each song, save your key presses to a replays folder\nso you can watch them from the main menu.",
+			'replayAutoSave',
+			BOOL);
+		addOption(option);
+
 		var option:Option = new Option('Safe Frames',
 			'Changes how many frames you have for\nhitting a note earlier or late.',
 			'safeFrames',

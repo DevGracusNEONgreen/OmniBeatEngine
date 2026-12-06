@@ -23,6 +23,14 @@ GitHub Actions builds both of those targets on Ubuntu. See [`.github/workflows/m
 
 `lime build linux -D officialBuild` also packs the base-game weeks and video cutscenes. That flag needs libvlc. The default CI build does not pass it.
 
+## Replays
+
+With **Save Replays** on (Gameplay settings, on by default), finishing a song writes `replays/<chart>-<time>.json` in the working directory. The file stores the song, difficulty, an MD5 of the chart, score, accuracy, rating, date, and every note-key press and release with its song-position time in milliseconds.
+
+Open **REPLAYS** on the main menu (or press R there, or Q in Freeplay). The list shows those stats. ENTER watches the run: the chart plays from the recorded inputs, with a REPLAY watermark. 1, 2, and 3 set playback to 0.5x, 1x, and 2x. ENTER pauses. A replay whose chart file no longer matches the stored hash is skipped. The accuracy in the file is from the run that was recorded. Playback uses your current note settings, so ghost tapping and scroll speed can change how the replay looks.
+
+Botplay songs are not recorded. The browser build cannot write the replays folder.
+
 ## Modding
 
 [docs/MODDING.md](docs/MODDING.md) covers songs, characters, weeks, stages, and where Lua and HScript files load from. The Psych Engine wiki and Lua reference are still the long-form API docs:
