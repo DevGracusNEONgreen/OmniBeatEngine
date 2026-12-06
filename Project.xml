@@ -2,7 +2,14 @@
 <project>
 	<!-- _________________________ Application Settings _________________________ -->
 
-	<app title="Friday Night Funkin': Psych Engine" file="PsychEngine" packageName="com.shadowmario.psychengine" package="com.shadowmario.psychengine" main="Main" version="0.2.8" company="ShadowMario" />
+	<!--
+		OmniBeat Engine, derived from Psych Engine by ShadowMario.
+		Original authors are retained in NOTICE and the in-game credits.
+		"version" stays the Friday Night Funkin' base (0.2.8). It is what the
+		main menu prints as "Friday Night Funkin' v…". OmniBeat's own version
+		is MainMenuState.omnibeatEngineVersion.
+	-->
+	<app title="OmniBeat Engine" file="OmniBeatEngine" packageName="com.omnibeat.engine" package="com.omnibeat.engine" main="Main" version="0.2.8" company="OmniBeat Engine" />
 
 	<!--Switch Export with Unique ApplicationID and Icon-->
 	<set name="APP_ID" value="0x0100f6c013bbc000" />
@@ -24,11 +31,13 @@
 	<define name="HSCRIPT_ALLOWED" if="desktop" />
 	<define name="LUA_ALLOWED" if="desktop" />
 	<define name="ACHIEVEMENTS_ALLOWED" />
-	<define name="DISCORD_ALLOWED" />
+	<!-- Native Discord RPC. Desktop only; HTML5 gets the no-op DiscordClient in backend/Discord.hx. -->
+	<define name="DISCORD_ALLOWED" if="desktop" />
 	<define name="TRANSLATIONS_ALLOWED" />
 	<define name="IRIS_DEBUG"/>
 	
-	<define name="MULTITHREADED_LOADING" /> <!-- UNCOMMENTING THIS LINE WILL ENABLE MULTITHREADED LOADING, WHICH IMPROVES LOADING TIMES, BUT APPARENTLY CAN FREEZE THE GAME ON SONG LOAD IN OLDER PCs? -->
+	<!-- Threads are a C++ target feature. HTML5 loads on the main thread. -->
+	<define name="MULTITHREADED_LOADING" if="cpp" /> <!-- UNCOMMENTING THIS LINE WILL ENABLE MULTITHREADED LOADING, WHICH IMPROVES LOADING TIMES, BUT APPARENTLY CAN FREEZE THE GAME ON SONG LOAD IN OLDER PCs? -->
 	<define name="SHOW_LOADING_SCREEN" />
 	<define name="PSYCH_WATERMARKS"/> <!-- DELETE THIS TO REMOVE THE PSYCH LOGO FROM LOADING SCREEN -->
 

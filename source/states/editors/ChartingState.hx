@@ -27,6 +27,7 @@ import backend.Song;
 import backend.StageData;
 import backend.Highscore;
 import backend.Difficulty;
+import backend.ChartNavigation;
 
 import objects.Character;
 import objects.HealthIcon;
@@ -374,7 +375,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		selectionBox.visible = false;
 		add(selectionBox);
 
-		infoBox = new PsychUIBox(infoBoxPosition.x, infoBoxPosition.y, 220, 220, ['Information']);
+		infoBox = new PsychUIBox(infoBoxPosition.x, infoBoxPosition.y, 220, 280, ['Information']);
 		infoBox.scrollFactor.set();
 		infoBox.cameras = [camUI];
 		infoText = new FlxText(15, 15, 230, '', 16);
@@ -499,6 +500,8 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		fullTipText.text = [
 			"W/S/Mouse Wheel - Move Conductor's Time",
 			"A/D - Change Sections",
+			"G / Go to... - Jump to a time or section",
+			"F1 - Toggle this help",
 			"Q/E - Decrease/Increase Note Sustain Length",
 			"Hold Shift/Alt to Increase/Decrease move by 4x",
 			"",
@@ -534,6 +537,89 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 	var gridColors:Array<FlxColor>;
 	var gridColorsOther:Array<FlxColor>;
+	function openGoToDialog()
+	{
+		if(FlxG.sound.music == null) return;
+		upperBox.isMinimized = true;
+		upperBox.bg.visible = false;
+		openSubState(new BasePrompt(420, 200, 'Go to Time/Section:',
+			function(state:BasePrompt)
+			{
+				var curTime:Float = Conductor.songPosition;
+				var currentSec:Int = curSec;
+				var syncingSteppers:Bool = false;
+
+				var timeStepper:PsychUINumericStepper = new PsychUINumericStepper(state.bg.x + 100, state.bg.y + 90, 1, Math.floor(curTime)/1000, 0, FlxG.sound.music.length/1000 - 0.01, 2, 80);
+				timeStepper.cameras = state.cameras;
+				var sectionStepper:PsychUINumericStepper = new PsychUINumericStepper(timeStepper.x + 160, timeStepper.y, 1, currentSec, 0, PlayState.SONG.notes.length - 1, 0);
+				sectionStepper.cameras = state.cameras;
+
+				var txt1:FlxText = new FlxText(timeStepper.x, timeStepper.y - 15, 100, 'Time (in seconds):');
+				var txt2:FlxText = new FlxText(sectionStepper.x, sectionStepper.y - 15, 100, 'Section:');
+				txt1.cameras = state.cameras;
+				txt2.cameras = state.cameras;
+				state.add(txt1);
+				state.add(txt2);
+				state.add(timeStepper);
+				state.add(sectionStepper);
+
+				var timeTxt:FlxText = new FlxText(15, state.bg.y + state.bg.height - 75, 230, '', 16);
+				timeTxt.alignment = CENTER;
+				timeTxt.screenCenter(X);
+				timeTxt.cameras = state.cameras;
+				state.add(timeTxt);
+				function updateTime()
+				{
+					var tm:String = FlxStringUtil.formatTime(curTime / 1000, true);
+					var ln:String = FlxStringUtil.formatTime(FlxG.sound.music.length / 1000, true);
+					timeTxt.text = '$tm / $ln';
+				}
+				updateTime();
+
+				timeStepper.onValueChange = function()
+					{
+						if(syncingSteppers) return;
+						syncingSteppers = true;
+						curTime = timeStepper.value * 1000;
+						currentSec = ChartNavigation.sectionIndexAtTime(cachedSectionTimes, curTime);
+						sectionStepper.value = currentSec;
+						currentSec = Std.int(sectionStepper.value);
+						updateTime();
+						syncingSteppers = false;
+					};
+					sectionStepper.onValueChange = function()
+					{
+						if(syncingSteppers) return;
+						syncingSteppers = true;
+						currentSec = Std.int(sectionStepper.value);
+						curTime = cachedSectionTimes[currentSec] + 0.000001;
+						timeStepper.value = curTime / 1000;
+						curTime = timeStepper.value * 1000;
+						updateTime();
+						syncingSteppers = false;
+					};
+
+				var btn:PsychUIButton = new PsychUIButton(0, timeTxt.y + 30, 'Go To', function()
+				{
+					curSec = currentSec;
+					FlxG.sound.music.time = FlxMath.bound(curTime, 0, FlxG.sound.music.length - 1);
+					loadSection();
+					state.close();
+				});
+				btn.cameras = state.cameras;
+				btn.screenCenter(X);
+				btn.x -= 60;
+				state.add(btn);
+
+				var btn:PsychUIButton = new PsychUIButton(0, btn.y, 'Cancel', state.close);
+				btn.cameras = state.cameras;
+				btn.screenCenter(X);
+				btn.x += 60;
+				state.add(btn);
+			}
+		));
+	}
+
 	function changeTheme(changeTo:ChartingTheme, ?doSave:Bool = true)
 	{
 		var oldTheme:ChartingTheme = theme;
@@ -779,6 +865,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 					var vis:Bool = !fullTipText.visible;
 					tipBg.visible = tipBg.active = fullTipText.visible = fullTipText.active = vis;
 				}
+
+				if(FlxG.keys.justPressed.G && subState == null)
+					openGoToDialog();
 
 				var goingBack:Bool = false;
 				if(FlxG.keys.pressed.RBRACKET || (FlxG.keys.pressed.LBRACKET && (goingBack = true)))
@@ -1429,12 +1518,16 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		{
 			var curTime:String = FlxStringUtil.formatTime(Conductor.songPosition / 1000, true);
 			var songLength:String = (FlxG.sound.music != null) ? FlxStringUtil.formatTime(FlxG.sound.music.length / 1000, true) : '???';
+			var bpmTxt:String = '?';
+			if(cachedSectionBPMs != null && curSec >= 0 && curSec < cachedSectionBPMs.length)
+				bpmTxt = Std.string(cachedSectionBPMs[curSec]);
+			var speedTxt:String = (PlayState.SONG != null) ? Std.string(PlayState.SONG.speed) : '?';
 			var str:String =  '$curTime / $songLength' +
-							  '\n\nSection: $curSec' +
-							  '\nBeat: $curBeat' +
-							  '\nStep: $curStep' +
-							  '\n\nBeat Snap: ${curQuant} / 16' +
-							  '\nSelected: ${selectedNotes.length}';
+							  '\nSection: $curSec' +
+							  '\nBeat: $curBeat  Step: $curStep' +
+							  '\nSnap: ${curQuant}/16  Selected: ${selectedNotes.length}' +
+							  '\nBPM: $bpmTxt  Scroll: $speedTxt' +
+							  '\nRate: ${playbackRate}x';
 
 			if(str != infoText.text)
 			{
@@ -4320,81 +4413,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		tab_group.add(btn);
 
 		btnY += 20;
-		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Go to...', function()
-		{
-			upperBox.isMinimized = true;
-			upperBox.bg.visible = false;
-			openSubState(new BasePrompt(420, 200, 'Go to Time/Section:',
-				function(state:BasePrompt)
-				{
-					var curTime:Float = Conductor.songPosition;
-					var currentSec:Int = curSec;
-
-					var timeStepper:PsychUINumericStepper = new PsychUINumericStepper(state.bg.x + 100, state.bg.y + 90, 1, Math.floor(curTime)/1000, 0, FlxG.sound.music.length/1000 - 0.01, 2, 80);
-					timeStepper.cameras = state.cameras;
-					var sectionStepper:PsychUINumericStepper = new PsychUINumericStepper(timeStepper.x + 160, timeStepper.y, 1, currentSec, 0, PlayState.SONG.notes.length - 1, 0);
-					sectionStepper.cameras = state.cameras;
-
-					var txt1:FlxText = new FlxText(timeStepper.x, timeStepper.y - 15, 100, 'Time (in seconds):');
-					var txt2:FlxText = new FlxText(sectionStepper.x, sectionStepper.y - 15, 100, 'Section:');
-					txt1.cameras = state.cameras;
-					txt2.cameras = state.cameras;
-					state.add(txt1);
-					state.add(txt2);
-					state.add(timeStepper);
-					state.add(sectionStepper);
-
-					var timeTxt:FlxText = new FlxText(15, state.bg.y + state.bg.height - 75, 230, '', 16);
-					timeTxt.alignment = CENTER;
-					timeTxt.screenCenter(X);
-					timeTxt.cameras = state.cameras;
-					state.add(timeTxt);
-					function updateTime()
-					{
-						var tm:String = FlxStringUtil.formatTime(curTime / 1000, true);
-						var ln:String = FlxStringUtil.formatTime(FlxG.sound.music.length / 1000, true);
-						timeTxt.text = '$tm / $ln';
-					}
-					updateTime();
-
-					timeStepper.onValueChange = function()
-					{
-						curTime = timeStepper.value * 1000;
-						for (i => time in cachedSectionTimes)
-						{
-							if(time <= curTime)
-								currentSec = i;
-							else break;
-						}
-						updateTime();
-					};
-					sectionStepper.onValueChange = function()
-					{
-						currentSec = Std.int(sectionStepper.value);
-						curTime = cachedSectionTimes[currentSec] + 0.000001;
-						updateTime();
-					};
-
-					var btn:PsychUIButton = new PsychUIButton(0, timeTxt.y + 30, 'Go To', function()
-					{
-						curSec = currentSec;
-						FlxG.sound.music.time = FlxMath.bound(curTime, 0, FlxG.sound.music.length - 1);
-						loadSection();
-						state.close();
-					});
-					btn.cameras = state.cameras;
-					btn.screenCenter(X);
-					btn.x -= 60;
-					state.add(btn);
-
-					var btn:PsychUIButton = new PsychUIButton(0, btn.y, 'Cancel', state.close);
-					btn.cameras = state.cameras;
-					btn.screenCenter(X);
-					btn.x += 60;
-					state.add(btn);
-				}
-			));
-		}, btnWid);
+		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, '  Go to...', openGoToDialog, btnWid);
 		btn.text.alignment = LEFT;
 		tab_group.add(btn);
 

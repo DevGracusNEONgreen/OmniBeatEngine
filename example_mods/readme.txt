@@ -1,9 +1,9 @@
-Psych's mods/ folder.
+OmniBeat Engine mods/ folder. This engine is derived from Psych Engine; mod layout is the same.
 
-If you're a beginner, we recommend you extract modTemplate.zip to get started on developing your mod.
-Read the Psych GitHub wiki here:
+Start with docs/MODDING.md in this repository.
+The upstream Psych Engine wiki is still useful:
 https://github.com/ShadowMario/FNF-PsychEngine/wiki
-Read the Lua Script API here:
+Lua Script API:
 https://shadowmario.github.io/psychengine.lua/
 
 You can also add or edit specific files without the mod template, you just have to re-create the path to said file.

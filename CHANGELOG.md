@@ -1,0 +1,34 @@
+# Changelog
+
+## 1.0.0 — OmniBeat Engine
+
+Restored from Psych Engine 1.0.4 (tag `1.0.4`). License remains Apache-2.0. Original authors stay in `NOTICE`, the credits menu, and the title-screen intro.
+
+### Rebrand
+- Window title and executable name are OmniBeat Engine (`Project.xml`).
+- Main menu prints OmniBeat Engine v1.0.0, Psych Engine v1.0.4, and Friday Night Funkin' v0.2.8.
+- Credits menu has an OmniBeat Engine entry above the Psych Engine team.
+- Lua scripts get `omnibeatVersion`. `version` is still the Psych Engine version.
+
+### Build
+- `docs/BUILDING.md` lists the Haxe and haxelib versions this tree was compiled with.
+- `setup/unix.sh` creates the haxelib directory with `mkdir -p` and stops on the first failed install.
+- `setup/windows.bat` no longer waits for a keypress when `CI` is set.
+- GitHub Actions (`.github/workflows/main.yml`) builds Linux and HTML5 on Ubuntu with Haxe 4.3.4.
+- Discord RPC is desktop-only. HTML5 compiles a no-op `DiscordClient`, because `hxdiscord_rpc` is a native library and several call sites are not wrapped in `#if DISCORD_ALLOWED`.
+- HTML5 compiles. Song preloading runs on the main thread (`sys.thread` is C++ only). `backend.shims.SysFile` and `SysFileSystem` stand in for the real filesystem and read embedded assets. Browser file dialogs return the picked file's bytes. There is no mods folder on disk in the browser build.
+
+### Chart editor
+- The Information panel shows BPM, scroll speed, and playback rate.
+- Go to Time/Section keeps the time and section fields in sync. Previously, editing one left the other showing a stale value.
+- G opens that dialog while you are not typing in a text field. F1 still toggles the help overlay, and the help text now says so.
+- The section lookup used by that dialog is `backend.ChartNavigation.sectionIndexAtTime`, covered by `tests/ChartNavigationTest.hx`.
+
+### Docs
+- `docs/MODDING.md` documents song, character, week, and stage files, plus where Lua and HScript files are loaded from.
+
+### Not in this release
+- No new logo or menu art. The Psych Engine logo image is still used.
+- CI does not build Windows, macOS, or `-D officialBuild` (base-game files and video cutscenes). Those still build locally with the setup scripts; video cutscenes need libvlc.
+- The HTML5 build cannot read or write a mods directory. Saving charts from the browser editor is not available.
+- The chart editor changes were compile-checked and the section math is unit tested. They were not clicked through in a running game.

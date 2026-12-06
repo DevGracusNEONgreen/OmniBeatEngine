@@ -1,6 +1,6 @@
 package backend;
 
-#if DISCORD_ALLOWED
+#if (DISCORD_ALLOWED && desktop)
 import Sys.sleep;
 import sys.thread.Thread;
 import lime.app.Application;
@@ -108,7 +108,7 @@ class DiscordClient
 		presence.details = details;
 		presence.smallImageKey = smallImageKey;
 		presence.largeImageKey = largeImageKey;
-		presence.largeImageText = "Engine Version: " + states.MainMenuState.psychEngineVersion;
+		presence.largeImageText = "OmniBeat " + states.MainMenuState.omnibeatEngineVersion + " (Psych " + states.MainMenuState.psychEngineVersion + ")";
 		// Obtained times are in milliseconds so they are divided so Discord can use it
 		presence.startTimestamp = Std.int(startTimestamp / 1000);
 		presence.endTimestamp = Std.int(endTimestamp / 1000);
@@ -265,5 +265,32 @@ private final class DiscordPresence
 	{
 		return __presence.endTimestamp = value;
 	}
+}
+#else
+/**
+ * No-op Rich Presence used wherever the native hxdiscord_rpc library cannot be linked
+ * (HTML5, and desktop builds that turn DISCORD_ALLOWED off). Call sites are not all
+ * wrapped in `#if DISCORD_ALLOWED`, so this class has to exist for those targets to compile.
+ */
+class DiscordClient
+{
+	public static var isInitialized:Bool = false;
+	public static var clientID(default, set):String = "";
+
+	static function set_clientID(value:String):String
+	{
+		return clientID = value;
+	}
+
+	public static function check() {}
+	public static function prepare() {}
+	public static function shutdown() {}
+	public static function initialize() {}
+	public static function resetClientID() {}
+	public static function loadModRPC() {}
+	public static function addLuaCallbacks(lua:Dynamic) {}
+
+	public static function changePresence(details:String = 'In the Menus', ?state:String, ?smallImageKey:String, ?hasStartTimestamp:Bool, ?endTimestamp:Float,
+			largeImageKey:String = 'icon') {}
 }
 #end

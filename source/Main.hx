@@ -222,7 +222,7 @@ class Main extends Sprite
 		dateNow = dateNow.replace(" ", "_");
 		dateNow = dateNow.replace(":", "'");
 
-		path = "./crash/" + "PsychEngine_" + dateNow + ".txt";
+		path = "./crash/" + "OmniBeatEngine_" + dateNow + ".txt";
 
 		for (stackItem in callStack)
 		{
@@ -239,7 +239,9 @@ class Main extends Sprite
 		// remove if you're modding and want the crash log message to contain the link
 		// please remember to actually modify the link for the github page to report the issues to.
 		#if officialBuild
-		errMsg += "\nPlease report this error to the GitHub page: https://github.com/ShadowMario/FNF-PsychEngine";
+		errMsg += "\nOmniBeat Engine is derived from Psych Engine.";
+		errMsg += "\nPlease report this error to: https://github.com/DevGracusNEONgreen/OmniBeatEngine";
+		errMsg += "\nPsych Engine upstream: https://github.com/ShadowMario/FNF-PsychEngine";
 		#end
 		errMsg += "\n\n> Crash Handler written by: sqirra-rng";
 

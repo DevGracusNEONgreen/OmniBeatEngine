@@ -1,7 +1,10 @@
 package states;
 
 import lime.app.Future;
+#if cpp
 import sys.thread.FixedThreadPool;
+import sys.thread.Mutex;
+#end
 import haxe.Json;
 import lime.utils.Assets;
 import openfl.display.BitmapData;
@@ -16,9 +19,6 @@ import flash.media.Sound;
 import backend.Song;
 import backend.StageData;
 import objects.Character;
-
-import sys.thread.Thread;
-import sys.thread.Mutex;
 
 import objects.Note;
 import objects.NoteSplash;
@@ -43,8 +43,10 @@ class LoadingState extends MusicBeatState
 
 	static var originalBitmapKeys:Map<String, String> = [];
 	static var requestedBitmaps:Map<String, BitmapData> = [];
+	#if cpp
 	static var mutex:Mutex;
 	static var threadPool:FixedThreadPool = null;
+	#end
 
 	function new(target:FlxState, stopMusic:Bool)
 	{
@@ -336,9 +338,11 @@ class LoadingState extends MusicBeatState
 		isIntrusive = false;
 
 		FlxTransitionableState.skipNextTransIn = true;
+		#if cpp
 		if (threadPool != null) threadPool.shutdown(); // kill all workers safely
 		threadPool = null;
 		mutex = null;
+		#end
 	}
 
 	public static function checkLoaded():Bool
@@ -390,7 +394,9 @@ class LoadingState extends MusicBeatState
 				_loaded();
 				break;
 			}
+			#if sys
 			else Sys.sleep(0.001);
+			#end
 		}
 		return target;
 	}
@@ -410,6 +416,7 @@ class LoadingState extends MusicBeatState
 	static var dontPreloadDefaultVoices:Bool = false;
 	static function _startPool()
 	{
+		#if cpp
 		#if MULTITHREADED_LOADING
 		// Due to the Main thread and Discord thread, we decrease it by 2.
 		var threadCount:Int = Std.int(Math.max(1, getCPUThreadsCount() - #if DISCORD_ALLOWED 2 #else 1 #end));
@@ -417,6 +424,7 @@ class LoadingState extends MusicBeatState
 		var threadCount:Int = 1;
 		#end
 		threadPool = new FixedThreadPool(threadCount);
+		#end
 	}
 
 	public static function prepareToSong()
@@ -575,19 +583,27 @@ class LoadingState extends MusicBeatState
 
 			if (player2 != player1)
 			{
+				#if cpp
 				threadsMax++;
 				threadPool.run(() -> {
 					try { preloadCharacter(player2, prefixVocals); } catch (e:Dynamic) {}
 					completedThread();
 				});
+				#else
+				try { preloadCharacter(player2, prefixVocals); } catch (e:Dynamic) {}
+				#end
 			}
 			if (!stageData.hide_girlfriend && gfVersion != player2 && gfVersion != player1)
 			{
+				#if cpp
 				threadsMax++;
 				threadPool.run(() -> {
 					try { preloadCharacter(gfVersion); } catch (e:Dynamic) {}
 					completedThread();
 				});
+				#else
+				try { preloadCharacter(gfVersion); } catch (e:Dynamic) {}
+				#end
 			}
 
 			if(threadsCompleted == threadsMax)
@@ -624,6 +640,7 @@ class LoadingState extends MusicBeatState
 			{
 				for (subfolder in Mods.directoriesWithFile(Paths.getSharedPath(), '$prefix/$nam'))
 				{
+					#if sys
 					for (file in FileSystem.readDirectory(subfolder))
 					{
 						if(file.endsWith(ext))
@@ -632,6 +649,7 @@ class LoadingState extends MusicBeatState
 							if(!arr.contains(toAdd)) arr.push(toAdd);
 						}
 					}
+					#end
 				}
 
 				//trace('Folder detected! ' + folder);
@@ -659,7 +677,9 @@ class LoadingState extends MusicBeatState
 
 	public static function startThreads()
 	{
+		#if cpp
 		mutex = new Mutex();
+		#end
 		loadMax = imagesToPrepare.length + soundsToPrepare.length + musicToPrepare.length + songsToPrepare.length;
 		loaded = 0;
 
@@ -681,18 +701,20 @@ class LoadingState extends MusicBeatState
 	static function initThread(func:Void->Dynamic, traceData:String)
 	{
 		// trace('scheduled $func in threadPool');
-		#if debug
+		#if (debug && cpp)
 		var threadSchedule = Sys.time();
 		#end
+		#if cpp
 		threadPool.run(() -> {
-			#if debug
+		#end
+			#if (debug && cpp)
 			var threadStart = Sys.time();
 			trace('$traceData took ${threadStart - threadSchedule}s to start preloading');
 			#end
 
 			try {
 				if (func() != null) {
-					#if debug
+					#if (debug && cpp)
 					var diff = Sys.time() - threadStart;
 					trace('finished preloading $traceData in ${diff}s');
 					#end
@@ -704,7 +726,9 @@ class LoadingState extends MusicBeatState
 			// mutex.acquire();
 			loaded++;
 			// mutex.release();
+		#if cpp
 		});
+		#end
 	}
 
 	inline private static function preloadCharacter(char:String, ?prefixVocals:String)
@@ -776,9 +800,13 @@ class LoadingState extends MusicBeatState
 			if (#if sys FileSystem.exists(file) || #end OpenFlAssets.exists(file, SOUND))
 			{
 				var sound:Sound = #if sys Sound.fromFile(file) #else OpenFlAssets.getSound(file, false) #end;
+				#if cpp
 				mutex.acquire();
+				#end
 				Paths.currentTrackedSounds.set(file, sound);
+				#if cpp
 				mutex.release();
+				#end
 			}
 			else if (beepOnNull)
 			{
@@ -787,9 +815,13 @@ class LoadingState extends MusicBeatState
 				return FlxAssets.getSound('flixel/sounds/beep');
 			}
 		}
+		#if cpp
 		mutex.acquire();
+		#end
 		Paths.localTrackedAssets.push(file);
+		#if cpp
 		mutex.release();
+		#end
 
 		return Paths.currentTrackedSounds.get(file);
 	}
@@ -813,10 +845,14 @@ class LoadingState extends MusicBeatState
 					var bitmap:BitmapData = OpenFlAssets.getBitmapData(file, false);
 					#end
 
+					#if cpp
 					mutex.acquire();
+					#end
 					requestedBitmaps.set(file, bitmap);
 					originalBitmapKeys.set(file, requestKey);
+					#if cpp
 					mutex.release();
+					#end
 					return bitmap;
 				}
 				else trace('no such image $key exists');

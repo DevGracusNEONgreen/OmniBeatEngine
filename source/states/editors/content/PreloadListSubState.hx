@@ -111,8 +111,8 @@ class PreloadListSubState extends MusicBeatSubstate implements PsychUIEvent
 
 		function addToList(path:Path, isFolder:Bool)
 		{
-			var exePath:String = Sys.getCwd().replace('\\', '/');
-			if(path.dir.startsWith(exePath))
+			var exePath:String = (#if sys Sys.getCwd() #else '' #end).replace('\\', '/');
+			if(exePath.length > 0 && path.dir.startsWith(exePath))
 			{
 				var pathStr:String = path.dir.substr(exePath.length);
 				var split:Array<String> = pathStr.split('/');
@@ -146,7 +146,7 @@ class PreloadListSubState extends MusicBeatSubstate implements PsychUIEvent
 						showOutput('File must be inside assets/mods folder!', true);
 				}
 			}
-			else showOutput('File is not inside Psych Engine\'s folder!', true);
+			else showOutput('File is not inside the engine folder!', true);
 		}
 
 		var loadFileBtn:PsychUIButton = new PsychUIButton(0, bg.y + bg.height - 40, 'Load File', function()
