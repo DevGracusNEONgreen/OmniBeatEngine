@@ -30,8 +30,10 @@ Restored from Psych Engine 1.0.4 (tag `1.0.4`). License remains Apache-2.0. Orig
 - A replay is skipped when the chart file's hash no longer matches. Botplay runs are not recorded. HTML5 cannot write the folder.
 
 ### AI Chat
-- Main menu **AI CHAT** (C), and F3 in the chart editor and character editor, open a chat with history, scrolling, and a text box.
-- Options → AI Chat stores an OpenAI-compatible base URL, model, and API key in the local save. `ai-config.json` (gitignored; see `ai-config.example.json`) overrides it. No key and network errors stay in the chat. Keys are not written into the repo.
+- Main menu **GROK BOT** (C), and F3 in the chart editor and character editor, open a chat with history, scrolling, and a text box. The header shows the bot name and an avatar image, or a colored initial when that image is not in the assets.
+- The default provider is xAI Grok: base URL `https://api.x.ai/v1`, chat completions at `POST /v1/chat/completions`, model `grok-4.7`. Options lists the other text models from the xAI models page (`grok-4.6`, `grok-4.5`, `grok-4.3`, `grok-4.20-0309-reasoning`, `grok-4.20-0309-non-reasoning`). Another base URL and model still work.
+- The key comes from Options, from `ai-config.json`, or from the `XAI_API_KEY` environment variable when the base URL is `api.x.ai` and no key was saved. It is not committed.
+- `assets/shared/data/ai-bots.json` defines Grok Bot, Modding Helper, Charting Helper, and Art Helper, each with its own system prompt. A `bots.json` next to the game can replace or add bots. Prev and Next switch them.
 - `assets/shared/data/ai-tools.json` lists graphics programs and FL Studio. A `tools.json` beside the game can replace or add entries, including a large list. The chat can search them. Windows install paths are checked, and bare names are resolved on `PATH`.
 - The assistant can ask to open a program, a character or stage image, a song instrumental, or a chart exported to MIDI. Every launch asks first. The executable comes from the registry, and the file must be inside the game folder.
 - FL Studio can open that audio or MIDI file. It cannot be driven remotely.

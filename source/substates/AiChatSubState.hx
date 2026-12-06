@@ -23,6 +23,10 @@ class AiChatSubState extends MusicBeatSubstate
 	var pending:AiToolCall;
 	var pendingLaunch:AiLaunch;
 	var savedUpdate:Bool = true;
+	var title:FlxText;
+	var avatar:FlxSprite;
+	var letter:FlxText;
+	var bot:backend.ai.BotIndex.BotDef;
 
 	public function new(context:AiContext)
 	{
@@ -36,15 +40,26 @@ class AiChatSubState extends MusicBeatSubstate
 		FlxG.state.persistentUpdate = false;
 		AiConfig.load();
 		ToolLoad();
+		backend.ai.BotRegistry.load();
+		bot = backend.ai.BotRegistry.current();
 
 		var bg:FlxSprite = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xF0101018);
 		bg.scrollFactor.set();
 		add(bg);
 
-		var title:FlxText = new FlxText(16, 12, FlxG.width - 32, 'AI CHAT', 28);
+		avatar = new FlxSprite(16, 10);
+		add(avatar);
+		applyAvatar();
+
+		title = new FlxText(76, 14, FlxG.width - 280, bot.name, 28);
 		title.setFormat(Paths.font('vcr.ttf'), 28, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		title.scrollFactor.set();
 		add(title);
+
+		var prev:PsychUIButton = new PsychUIButton(FlxG.width - 210, 16, 'Prev', function() changeBot(-1), 90, 28);
+		add(prev);
+		var next:PsychUIButton = new PsychUIButton(FlxG.width - 110, 16, 'Next', function() changeBot(1), 90, 28);
+		add(next);
 
 		log = new FlxText(20, 56, FlxG.width - 40, '', 16);
 		log.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, LEFT);
@@ -81,7 +96,7 @@ class AiChatSubState extends MusicBeatSubstate
 		cancel.ID = 2;
 		add(cancel);
 
-		say('System', 'Ask about the chart or art. /tools lists programs. /help explains setup. Launches always ask first.');
+		say('System', 'Talking to ${bot.name}. Ask about the chart or art. /tools lists programs. /help explains setup. Prev and Next switch bots. Launches always ask first.');
 		super.create();
 	}
 
@@ -90,13 +105,62 @@ class AiChatSubState extends MusicBeatSubstate
 		backend.ai.ToolRegistry.load();
 	}
 
+	function applyAvatar()
+	{
+		if (letter != null)
+		{
+			remove(letter, true);
+			letter = null;
+		}
+		var color:FlxColor = botColor(bot.color);
+		var image:String = bot.avatar;
+		if (image != null && image.length > 0 && Paths.fileExists('images/$image.png', IMAGE))
+		{
+			avatar.loadGraphic(Paths.image(image));
+			avatar.setGraphicSize(48, 48);
+			avatar.updateHitbox();
+		}
+		else
+		{
+			avatar.makeGraphic(48, 48, color);
+			letter = new FlxText(avatar.x, avatar.y + 8, 48, bot.name.substr(0, 1), 24);
+			letter.setFormat(Paths.font('vcr.ttf'), 24, FlxColor.WHITE, CENTER);
+			letter.scrollFactor.set();
+			add(letter);
+		}
+	}
+
+	function botColor(hex:String):FlxColor
+	{
+		if (hex == null || hex.length == 0)
+			return 0xFF6B4CFF;
+		var text:String = StringTools.startsWith(hex, '0x') ? hex : '0xFF' + hex;
+		var parsed:Null<Int> = Std.parseInt(text);
+		return parsed == null ? 0xFF6B4CFF : parsed;
+	}
+
+	function changeBot(delta:Int)
+	{
+		if (busy || pending != null)
+			return;
+		var next:backend.ai.BotIndex.BotDef = backend.ai.BotIndex.step(backend.ai.BotRegistry.bots, bot.id, delta);
+		if (next == null || next.id == bot.id)
+			return;
+		bot = backend.ai.BotRegistry.select(next.id);
+		title.text = bot.name;
+		applyAvatar();
+		messages = [];
+		lines = [];
+		say('System', 'Talking to ${bot.name}.');
+	}
+
 	function statusLine():String
 	{
-		var key:String = AiConfig.hasKey() ? 'key set' : 'no API key';
+		var key:String = AiConfig.keyFromEnv ? 'XAI_API_KEY' : (AiConfig.hasKey() ? 'key set' : 'no API key');
 		#if desktop
-		return 'Options → AI Chat  ·  $key  ·  model ${AiConfig.model}  ·  ESC close';
+		return '${bot.name}  ·  ${AiConfig.model}  ·  $key  ·  ESC close';
 		#else
-		return 'Chat only. Launching programs needs the desktop build.  ·  $key  ·  ESC close';
+		return '${bot.name}  ·  chat only in the browser  ·  $key  ·  ESC close';
 		#end
 	}
 
@@ -144,7 +208,7 @@ class AiChatSubState extends MusicBeatSubstate
 	{
 		busy = true;
 		status.text = 'Waiting for the provider...';
-		var payload:Array<Dynamic> = [{role: 'system', content: AiActions.systemPrompt(context)}];
+		var payload:Array<Dynamic> = [{role: 'system', content: AiActions.systemPrompt(context, backend.ai.BotRegistry.current().system)}];
 		for (message in messages)
 			payload.push(message);
 		AiClient.complete(payload, function(calls:Array<AiToolCall>, text:String)

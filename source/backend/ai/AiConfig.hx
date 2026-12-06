@@ -8,15 +8,17 @@ import haxe.Json;
  */
 class AiConfig
 {
-	public static var baseUrl:String = 'https://api.openai.com/v1';
-	public static var model:String = 'gpt-4o-mini';
+	public static var baseUrl:String = GrokPresets.BASE_URL;
+	public static var model:String = GrokPresets.DEFAULT_MODEL;
 	public static var apiKey:String = '';
+	public static var keyFromEnv:Bool = false;
 
 	public static function load()
 	{
 		baseUrl = cleanUrl(ClientPrefs.data.aiBaseUrl);
-		model = blank(ClientPrefs.data.aiModel, 'gpt-4o-mini');
+		model = blank(ClientPrefs.data.aiModel, GrokPresets.DEFAULT_MODEL);
 		apiKey = ClientPrefs.data.aiApiKey == null ? '' : ClientPrefs.data.aiApiKey;
+		keyFromEnv = false;
 		#if sys
 		if (FileSystem.exists('ai-config.json'))
 		{
@@ -35,13 +37,22 @@ class AiConfig
 				trace('Could not read ai-config.json: $e');
 			}
 		}
+		if ((apiKey == null || apiKey.length == 0) && GrokPresets.isXai(baseUrl))
+		{
+			var env:String = Sys.getEnv(GrokPresets.KEY_ENV);
+			if (env != null && env.length > 0)
+			{
+				apiKey = env;
+				keyFromEnv = true;
+			}
+		}
 		#end
 	}
 
 	public static function save(url:String, modelName:String, key:String)
 	{
 		ClientPrefs.data.aiBaseUrl = cleanUrl(url);
-		ClientPrefs.data.aiModel = blank(modelName, 'gpt-4o-mini');
+		ClientPrefs.data.aiModel = blank(modelName, GrokPresets.DEFAULT_MODEL);
 		ClientPrefs.data.aiApiKey = key == null ? '' : key;
 		ClientPrefs.saveSettings();
 		load();
@@ -60,7 +71,7 @@ class AiConfig
 
 	static function cleanUrl(url:String):String
 	{
-		var value:String = blank(url, 'https://api.openai.com/v1');
+		var value:String = blank(url, GrokPresets.BASE_URL);
 		while (StringTools.endsWith(value, '/'))
 			value = value.substr(0, value.length - 1);
 		return value;

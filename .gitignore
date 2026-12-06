@@ -11,6 +11,7 @@ replays/
 exports/
 /ai-config.json
 /tools.json
+/bots.json
 .vscode/*
 .haxelib/
 *.code-workspace

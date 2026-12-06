@@ -1,6 +1,7 @@
 package options;
 
 import backend.ai.AiConfig;
+import backend.ai.GrokPresets;
 import backend.ui.PsychUIButton;
 import backend.ui.PsychUIInputText;
 
@@ -17,11 +18,11 @@ class AiSettingsSubState extends MusicBeatSubstate
 		bg.scrollFactor.set();
 		add(bg);
 
-		var title:FlxText = new FlxText(40, 40, FlxG.width - 80, 'AI CHAT', 32);
+		var title:FlxText = new FlxText(40, 40, FlxG.width - 80, 'GROK BOT', 32);
 		title.setFormat(Paths.font('vcr.ttf'), 32, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(title);
 
-		var note:FlxText = new FlxText(40, 90, FlxG.width - 80, 'OpenAI-compatible chat completions. Leave the key blank to use ai-config.json. Do not commit a real key.', 16);
+		var note:FlxText = new FlxText(40, 84, FlxG.width - 80, 'Default provider is xAI Grok at ${GrokPresets.BASE_URL}, model ${GrokPresets.DEFAULT_MODEL}. Chat completions stay OpenAI-compatible, so another base URL still works. Leave the key blank to use the XAI_API_KEY environment variable for api.x.ai, or ai-config.json. Do not commit a real key.', 16);
 		note.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, LEFT);
 		add(note);
 
@@ -29,15 +30,27 @@ class AiSettingsSubState extends MusicBeatSubstate
 		urlInput = new PsychUIInputText(40, 176, 700, AiConfig.baseUrl, 16);
 		add(urlInput);
 
-		addLabel(40, 230, 'Model');
-		modelInput = new PsychUIInputText(40, 256, 400, AiConfig.model, 16);
+		addLabel(40, 220, 'Model');
+		modelInput = new PsychUIInputText(40, 246, 420, AiConfig.model, 16);
 		add(modelInput);
+		var x:Float = 480;
+		var y:Float = 246;
+		for (preset in GrokPresets.models)
+		{
+			var choice:String = preset;
+			var button:PsychUIButton = new PsychUIButton(x, y, choice, function() modelInput.text = choice, 250, 24);
+			add(button);
+			y += 28;
+		}
 
-		addLabel(40, 310, 'API key');
-		keyInput = new PsychUIInputText(40, 336, 700, AiConfig.apiKey, 16);
+		addLabel(40, 430, 'API key');
+		var shownKey:String = AiConfig.keyFromEnv ? '' : AiConfig.apiKey;
+		keyInput = new PsychUIInputText(40, 456, 700, shownKey, 16);
 		add(keyInput);
+		if (AiConfig.keyFromEnv)
+			addLabel(40, 490, 'XAI_API_KEY is set and will be used while this key box is empty.');
 
-		var save:PsychUIButton = new PsychUIButton(40, 400, 'Save', onSave, 140, 32);
+		var save:PsychUIButton = new PsychUIButton(40, 530, 'Save', onSave, 140, 32);
 		add(save);
 		super.create();
 	}

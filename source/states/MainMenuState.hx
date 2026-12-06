@@ -108,7 +108,7 @@ class MainMenuState extends MusicBeatState
 		fnfVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(fnfVer);
 
-		aiButton = new FlxText(FlxG.width - 220, FlxG.height - 52, 200, 'AI CHAT', 16);
+		aiButton = new FlxText(FlxG.width - 220, FlxG.height - 52, 200, 'GROK BOT', 16);
 		aiButton.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		aiButton.scrollFactor.set();
 		add(aiButton);

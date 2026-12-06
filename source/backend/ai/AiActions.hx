@@ -31,15 +31,15 @@ class AiActions
 		return {song: song, songName: songName, character: '', stage: stage};
 	}
 
-	public static function systemPrompt(context:AiContext):String
+	public static function systemPrompt(context:AiContext, persona:String):String
 	{
 		var where:String = 'No chart is open.';
 		if (context != null && context.song != null && context.song.length > 0)
 			where = 'Current song id: ${context.song}. Display name: ${context.songName}. Stage: ${context.stage}.';
 		if (context != null && context.character != null && context.character.length > 0)
 			where += ' Current character: ${context.character}.';
-		return 'You are the OmniBeat Engine assistant for Friday Night Funkin\' charting and art. '
-			+ where
+		var who:String = persona == null || persona.length == 0 ? 'You are Grok Bot, the helper inside OmniBeat Engine.' : persona;
+		return who + ' ' + where
 			+ ' You can search a local registry of graphics and audio programs and ask to open files in them. '
 			+ 'The player must confirm every launch. Never invent an executable path; use tool ids from search_tools. '
 			+ 'FL Studio can only open a file or a MIDI export. It has no general remote-control API. '

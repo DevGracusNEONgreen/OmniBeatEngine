@@ -58,6 +58,17 @@ class AiToolsTest
 		eq('contains note on', sawNoteOn, true);
 		eq('lane pitch', backend.ai.MidiWriter.pitchForLane(2), 64);
 		eq('zero ms is tick 0', backend.ai.MidiWriter.msToTick(0, 120), 0);
+		eq('grok base url', backend.ai.GrokPresets.BASE_URL, 'https://api.x.ai/v1');
+		eq('grok default model', backend.ai.GrokPresets.DEFAULT_MODEL, 'grok-4.7');
+		eq('grok model is listed', backend.ai.GrokPresets.models.indexOf('grok-4.7') >= 0, true);
+		eq('xai host', backend.ai.GrokPresets.isXai('https://api.x.ai/v1'), true);
+		eq('other host', backend.ai.GrokPresets.isXai('https://api.openai.com/v1'), false);
+
+		var bots = backend.ai.BotIndex.parse('{"bots":[{"id":"grok","name":"Grok Bot","avatar":"ai/grok-bot","color":"6B4CFF","system":"Be Grok."},{"id":"art","name":"Art Helper","system":"Art."}]}');
+		eq('two bots', bots.length, 2);
+		eq('default bot name', backend.ai.BotIndex.find(bots, null).name, 'Grok Bot');
+		eq('next bot', backend.ai.BotIndex.step(bots, 'grok', 1).id, 'art');
+		eq('bot prompt', backend.ai.BotIndex.find(bots, 'art').system, 'Art.');
 
 		if (failed > 0)
 		{

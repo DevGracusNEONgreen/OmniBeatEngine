@@ -25,9 +25,23 @@ GitHub Actions builds both of those targets on Ubuntu. See [`.github/workflows/m
 
 ## AI Chat
 
-The main menu **AI CHAT** entry (also the C key) opens a chat. In the chart editor and the character editor, F3 opens the same chat over the editor.
+The main menu **GROK BOT** entry (also the C key) opens the chat. In the chart editor and the character editor, F3 opens the same chat over the editor. The header shows the bot's name and an avatar slot.
 
-The chat talks to an OpenAI-compatible completions endpoint. Set the base URL, model, and API key in Options → AI Chat. Those values stay in the local save. A file named `ai-config.json` next to the game overrides them. Copy `ai-config.example.json` and fill in the key there if you prefer a file. Do not commit a real key. With no key, the chat explains how to add one and does not call the network. If the provider cannot be reached, the error is shown in the transcript.
+The default provider is xAI Grok. Official docs ([models](https://docs.grok.com/developers/models), [quickstart](https://docs.grok.com/developers/quickstart), [inference API](https://docs.grok.com/developers/rest-api-reference/inference)) give the OpenAI-compatible base URL `https://api.x.ai/v1` and chat completions at `POST /v1/chat/completions`. The default model is `grok-4.7`. Options → AI Chat also lists `grok-4.6`, `grok-4.5`, `grok-4.3`, `grok-4.20-0309-reasoning`, and `grok-4.20-0309-non-reasoning`. Those ids are the text models on the models page. The model box still accepts any other id.
+
+The same screen keeps the provider pluggable: change the base URL and model for another OpenAI-compatible API. The API key is whatever you type in Options, or a non-empty `apiKey` in `ai-config.json`. If both are empty and the base URL is `api.x.ai`, the desktop build uses the `XAI_API_KEY` environment variable. None of those are written into the repo. Copy `ai-config.example.json` if you want the file. With no key, the chat explains how to add one and does not call the network.
+
+Prev and Next switch named bots. Each bot has its own system prompt. The built-in ones are Grok Bot, Modding Helper, Charting Helper, and Art Helper, in `assets/shared/data/ai-bots.json`. A `bots.json` next to the game replaces an id or adds another bot:
+
+```json
+{
+  "bots": [
+    {"id": "grok", "name": "Grok Bot", "avatar": "ai/grok-bot", "color": "6B4CFF", "system": "You are Grok Bot."}
+  ]
+}
+```
+
+`avatar` is an image path without the extension, loaded from `images/ai/grok-bot.png` in the game assets or a mod. If that file is missing, the chat draws the bot color and the first letter of the name.
 
 Programs are a data file, not a hardcoded list. The built-in presets are in `assets/shared/data/ai-tools.json` (Aseprite, GIMP, Krita, Photoshop, Paint.NET, Inkscape, Blender, Clip Studio Paint, Paint Tool SAI, Paint, and FL Studio). A `tools.json` next to the game replaces presets with the same `id` and adds the rest, so the list can grow to as many programs as you want. Each entry has `id`, `name`, `category` (`graphics` or `audio`), `args` such as `["{file}"]`, and `windows`, `linux`, and `mac` path lists. Windows paths can use `%LOCALAPPDATA%`. Bare names are looked up on `PATH`.
 
