@@ -6,6 +6,7 @@ import backend.ai.AiClient.AiToolCall;
 import backend.ai.AiActions;
 import backend.ai.AiClient;
 import backend.ai.AiConfig;
+import backend.Song;
 import backend.ui.PsychUIButton;
 import backend.ui.PsychUIInputText;
 
@@ -27,6 +28,10 @@ class AiChatSubState extends MusicBeatSubstate
 	var avatar:FlxSprite;
 	var letter:FlxText;
 	var bot:backend.ai.BotIndex.BotDef;
+	var lastUser:String = '';
+	var lastAssistant:String = '';
+	var pendingJson:String = '';
+	var pendingKind:String = '';
 
 	public function new(context:AiContext)
 	{
@@ -96,7 +101,7 @@ class AiChatSubState extends MusicBeatSubstate
 		cancel.ID = 2;
 		add(cancel);
 
-		say('System', 'Talking to ${bot.name}. Ask about the chart or art. /tools lists programs. /help explains setup. Prev and Next switch bots. Launches always ask first.');
+		say('System', 'Talking to ${bot.name}. /tools lists programs. /help explains setup. [ and ] rate the last answer when training logs are on. S saves validated JSON.');
 		super.create();
 	}
 
@@ -164,6 +169,76 @@ class AiChatSubState extends MusicBeatSubstate
 		#end
 	}
 
+	function noteAssistant(text:String)
+	{
+		lastAssistant = text;
+		say('Assistant', text);
+		reviewJson(text);
+	}
+
+	function reviewJson(text:String)
+	{
+		pendingJson = '';
+		pendingKind = '';
+		for (block in backend.ai.JsonShape.fenced(text))
+		{
+			var check:backend.ai.JsonShape.JsonCheck = backend.ai.JsonShape.check(block);
+			if (!check.ok)
+			{
+				say('Check', check.error);
+				continue;
+			}
+			if (check.kind == 'chart')
+			{
+				try
+				{
+					Song.parseJSON(block, 'ai-chat', 'psych_v1');
+				}
+				catch (e:Dynamic)
+				{
+					say('Check', 'Song.parseJSON rejected that chart.');
+					continue;
+				}
+			}
+			pendingJson = block;
+			pendingKind = check.kind;
+			say('Check', 'Valid ' + check.kind + ' JSON. Press S to save it under exports/ai/.');
+			return;
+		}
+	}
+
+	function savePendingJson()
+	{
+		if (pendingJson.length == 0)
+			return;
+		#if !sys
+		say('Check', 'Saving generated files needs the desktop build.');
+		#else
+		try
+		{
+			if (!sys.FileSystem.exists('exports'))
+				sys.FileSystem.createDirectory('exports');
+			if (!sys.FileSystem.exists('exports/ai'))
+				sys.FileSystem.createDirectory('exports/ai');
+			var path:String = 'exports/ai/' + pendingKind + '-' + Date.now().getTime() + '.json';
+			sys.io.File.saveContent(path, pendingJson);
+			say('Check', 'Saved ' + path);
+			pendingJson = '';
+		}
+		catch (e:Dynamic)
+		{
+			say('Check', 'Could not save the JSON.');
+		}
+		#end
+	}
+
+	function rateLast(rating:String)
+	{
+		if (lastUser.length == 0 || lastAssistant.length == 0)
+			return;
+		say('Training', backend.ai.TrainingLog.save(bot.name, AiConfig.model, lastUser, lastAssistant, rating));
+	}
+
 	function say(who:String, text:String)
 	{
 		lines.push(who + ': ' + text);
@@ -200,6 +275,7 @@ class AiChatSubState extends MusicBeatSubstate
 			return;
 		}
 		messages.push({role: 'user', content: text});
+		lastUser = text;
 		say('You', text);
 		request();
 	}
@@ -208,7 +284,11 @@ class AiChatSubState extends MusicBeatSubstate
 	{
 		busy = true;
 		status.text = 'Waiting for the provider...';
-		var payload:Array<Dynamic> = [{role: 'system', content: AiActions.systemPrompt(context, backend.ai.BotRegistry.current().system)}];
+		var knowledge:String = backend.ai.KnowledgePack.retrieve(lastUser, 4);
+		var persona:String = AiActions.systemPrompt(context, backend.ai.BotRegistry.current().system);
+		if (knowledge.length > 0)
+			persona += '\n\n' + knowledge;
+		var payload:Array<Dynamic> = [{role: 'system', content: persona}];
 		for (message in messages)
 			payload.push(message);
 		AiClient.complete(payload, function(calls:Array<AiToolCall>, text:String)
@@ -220,13 +300,13 @@ class AiChatSubState extends MusicBeatSubstate
 				if (text != null && text.length > 0)
 				{
 					messages.push({role: 'assistant', content: text});
-					say('Assistant', text);
+					noteAssistant(text);
 				}
 				return;
 			}
 			var call:AiToolCall = calls[0];
 			if (text != null && text.length > 0)
-				say('Assistant', text);
+				noteAssistant(text);
 			messages.push({role: 'assistant', content: text == null ? '' : text, tool_calls: [toolCallJson(call)]});
 			if (call.name == 'search_tools')
 			{
@@ -321,6 +401,12 @@ class AiChatSubState extends MusicBeatSubstate
 		}
 		if (FlxG.keys.justPressed.ESCAPE && PsychUIInputText.focusOn == null)
 			close();
+		else if (PsychUIInputText.focusOn == null && FlxG.keys.justPressed.S)
+			savePendingJson();
+		else if (PsychUIInputText.focusOn == null && FlxG.keys.justPressed.LBRACKET)
+			rateLast('up');
+		else if (PsychUIInputText.focusOn == null && FlxG.keys.justPressed.RBRACKET)
+			rateLast('down');
 		else if (FlxG.keys.justPressed.ENTER && PsychUIInputText.focusOn != null && pending == null)
 			onSend();
 	}

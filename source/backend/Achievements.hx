@@ -45,6 +45,10 @@ class Achievements {
 		#end
 		createAchievement('ur_bad',					{name: "What a Funkin' Disaster!", description: "Complete a Song with a rating lower than 20%."});
 		createAchievement('ur_good',				{name: "Perfectionist", description: "Complete a Song with a rating of 100%."});
+		createAchievement('full_combo',				{name: "Clean Hands", description: "Finish a song with no misses."});
+		createAchievement('sick_streak',			{name: "Sick Streak", description: "Hit 100 Sick ratings in a row.", maxScore: 100, maxDecimals: 0});
+		createAchievement('replay_recorded',		{name: "Tape Deck", description: "Save a replay of a song you finished."});
+		createAchievement('replay_watch',			{name: "Front Row", description: "Watch a replay all the way through."});
 		#if BASE_GAME_FILES
 		createAchievement('roadkill_enthusiast',	{name: "Roadkill Enthusiast", description: "Watch the Henchmen die 50 times.", maxScore: 50, maxDecimals: 0});
 		#end

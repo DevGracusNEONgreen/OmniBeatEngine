@@ -43,11 +43,41 @@ Prev and Next switch named bots. Each bot has its own system prompt. The built-i
 
 `avatar` is an image path without the extension, loaded from `images/ai/grok-bot.png` in the game assets or a mod. If that file is missing, the chat draws the bot color and the first letter of the name.
 
+### FNF knowledge pack
+
+`assets/shared/data/knowledge/pack.json` is version 1 of the built-in notes on chart JSON, events, note types, characters, stages, weeks, mod folders, Lua, HScript, common errors, replays, the chat, and note skins. Each question is ranked with local BM25 against those chunks. The top matches are added to the system prompt. No extra download and no API key is required for the search itself.
+
+If the reply contains a fenced `json` block, it is checked against the chart shape `Song.parseJSON` accepts, or against the fields `Character.loadCharacterFile` reads. A valid block can be saved with S to `exports/ai/`. Invalid JSON is reported and is not offered as a save.
+
+### Training examples
+
+Options → AI Chat → Save training chats is off until you turn it on. With it on, `[` saves the last exchange as a thumbs-up and `]` as a thumbs-down, under `training/sessions/`. Those files stay on your machine.
+
+From the repo root:
+
+```bash
+haxe -cp tools/build_dataset --run BuildDataset
+```
+
+That writes `training/fnf-omnibeat.jsonl` in OpenAI-style chat format: one JSON object per line, with a `messages` array of system, user, and assistant turns. The sources are the knowledge pack, `docs/scripts/TemplateScript.lua`, `docs/scripts/TemplateScript.hx`, and session files whose rating is `up`. Thumbs-down sessions are counted and skipped.
+
+xAI's public docs (the inference reference and the batch API, checked at docs.grok.com) describe chat completions, the Responses API, and batch inference. They do not document a fine-tuning endpoint. The JSONL file is only a dataset. Before you upload it anywhere, read that provider's current fine-tuning docs and do not assume this file is accepted.
+
 Programs are a data file, not a hardcoded list. The built-in presets are in `assets/shared/data/ai-tools.json` (Aseprite, GIMP, Krita, Photoshop, Paint.NET, Inkscape, Blender, Clip Studio Paint, Paint Tool SAI, Paint, and FL Studio). A `tools.json` next to the game replaces presets with the same `id` and adds the rest, so the list can grow to as many programs as you want. Each entry has `id`, `name`, `category` (`graphics` or `audio`), `args` such as `["{file}"]`, and `windows`, `linux`, and `mac` path lists. Windows paths can use `%LOCALAPPDATA%`. Bare names are looked up on `PATH`.
 
 The assistant can ask to search that list, open a character or stage image, open a song's instrumental, or export the chart to MIDI and open it. You confirm every launch. The executable is only one from the registry, and the file has to sit inside the game folder. The desktop build starts the program and returns immediately. The browser build keeps the chat but does not launch programs or write MIDI. A browser also usually blocks a direct call to the provider, so use the desktop build for the API.
 
 FL Studio has no general remote-control API. The integration can open an audio file or a MIDI export in FL Studio. It cannot press buttons inside FL Studio, change the piano roll, or mix the project.
+
+## VIP options and note skins
+
+Built-in skins are Default, Future, and Chip. Future and Chip are named in `images/noteSkins/list.txt` and use `NOTE_assets-future` and `NOTE_assets-chip`. A mod adds its own line and a `NOTE_assets-<name>.png` / `.xml` pair under `images/noteSkins`. Options → VIP previews the arrows, switches skins with left and right, and switches the menu color with up and down. The choice is the same `noteSkin` save used in Visuals.
+
+## Achievements and Discord
+
+The achievements screen is the existing one on the main menu. New goals are a no-miss clear, 100 Sicks in a row, saving a replay, and watching a replay through. The toast slides in with a short pulse.
+
+Discord Rich Presence is optional under Options → Visuals. When it is on, the desktop build shows the song, the difficulty, and the score. HTML5 does not link the native Discord library.
 
 ## Replays
 

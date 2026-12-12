@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "chunks": [
+    {
+      "id": "chart-json",
+      "title": "Chart JSON",
+      "text": "OmniBeat saves charts as psych_v1, the Psych Engine 1.0 format. Song.parseJSON unwraps a top-level song object. Required chart fields: song (display name), bpm (number), speed (scroll speed), notes (array of sections), player1, player2, gfVersion, stage, needsVoices, format. Set format to psych_v1 so the loader does not run the legacy converter. A section has sectionBeats (usually 4), mustHitSection (camera focus, not who owns the columns), optional gfSection, altAnim, bpm, changeBPM, and sectionNotes. Each note is [timeMs, column, sustainMs] plus an optional note type string. Columns 0-3 are the player: left, down, up, right. Columns 4-7 are the opponent in the same order. Sustain length is milliseconds. 0 is a tap. Events usually live in a separate events.json, not inside the chart notes."
+    },
+    {
+      "id": "events",
+      "title": "Song events",
+      "text": "events.json is {\"song\":{\"events\":[[timeMs, [[eventName, value1, value2]]]]}}. Common built-in events include Hey!, Add Camera Zoom, Play Animation, Change Character, and Set Cam Zoom. The chart editor writes bookmarks as events. A negative note column in older charts was converted into an event by Song.convert. Custom events load mods/custom_events/<EventName>.lua or .hx when that event name appears in the chart. Value 1 and value 2 are strings."
+    },
+    {
+      "id": "note-types",
+      "title": "Note types",
+      "text": "The fourth field of a note is the note type string. Built-in examples used by the chart editor are Alt Animation, Hey!, Hurt Note, GF Sing, and No Animation. Empty or null means a normal note. Custom types load mods/custom_notetypes/<type>.lua or .hx. Hurt notes make the player miss if they hit them. GF Sing makes Girlfriend sing. Alt Animation plays the alt sing animation. No Animation hits the note without a sing pose."
+    },
+    {
+      "id": "character-json",
+      "title": "Character JSON",
+      "text": "Character files live at characters/<id>.json. Character.loadCharacterFile reads image (atlas path without extension, such as characters/BOYFRIEND), animations, position, camera_position, healthicon, sing_duration, flip_x, scale, no_antialiasing, healthbar_colors, and optional vocals_file. Each animation object needs anim (the engine name such as idle, singLEFT, singDOWN, singUP, singRIGHT, and the miss variants) and name (the sparrow prefix). Also used: fps, loop, indices, offsets. The spritesheet is images/<image>.png with a matching xml. A missing file falls back to bf and shows an error. Do not invent animation names the spritesheet does not contain."
+    },
+    {
+      "id": "stage-week",
+      "title": "Stage and week JSON",
+      "text": "Stage JSON uses boyfriend, girlfriend, and opponent as [x, y], plus camera_boyfriend, camera_opponent, camera_girlfriend, defaultZoom, camera_speed, hide_girlfriend, directory, and preload. preload maps image paths to a load priority. Week JSON songs are [song name, freeplay icon, [r, g, b]]. weekCharacters is [opponent, player, girlfriend]. Also storyName, weekName, weekBefore, weekBackground, startUnlocked, hideStoryMode, hideFreeplay. Files live in weeks/<id>.json and stages/<id>.json."
+    },
+    {
+      "id": "mod-folders",
+      "title": "Mod folders",
+      "text": "A mod is mods/<mod-name>/. Paths mirror assets. songs/<id>/Inst.ogg, Voices-Player.ogg, and Voices-Opponent.ogg. data/<id>/<id>.json is the chart, with optional -<difficulty> files and events.json. characters/<id>.json, stages/<id>.json, weeks/<id>.json. images, sounds, and music override the base game when the relative path matches. scripts/*.lua or .hx run every song. data/<song>/*.lua runs for that song. characters/<id>.lua runs while that character is loaded. stages/<id>.lua runs for that stage. Note skins: images/noteSkins/list.txt plus images/noteSkins/NOTE_assets-<skin>.png and xml. The skin name in the list becomes the postfix, lowercased, with spaces as underscores."
+    },
+    {
+      "id": "lua-api",
+      "title": "Lua modding API",
+      "text": "Lua callbacks include onCreate, onCreatePost, onDestroy, onSongStart, onSectionHit, onBeatHit, onStepHit, onUpdate, onUpdatePost, onStartCountdown, onCountdownTick, onUpdateScore, goodNoteHit, noteMiss, onPause, and onEndSong. Return Function_Stop from a pre callback to cancel the engine action. version is the Psych Engine version string 1.0.4. omnibeatVersion is the OmniBeat version. songName, bpm, scrollSpeed, and curBpm are set on the script. The long-form API is the Psych Engine Lua reference. Keep scripts in the mod folders above. Do not call Function_Stop unless you mean to block the hit, the pause, or the song end."
+    },
+    {
+      "id": "hscript",
+      "title": "HScript",
+      "text": "HScript files use the same folders as Lua but end in .hx. They are loaded when HSCRIPT_ALLOWED is on, which is the desktop default. Template callbacks match the Lua names: onCreate, onCreatePost, onBeatHit, onStepHit, onUpdate. A loading-screen script can live at mods/<mod>/data/LoadingScreen.hx. HScript runs in the engine process, so a script error is printed and that script stops. Prefer Lua for mods that should match existing Psych tutorials."
+    },
+    {
+      "id": "common-errors",
+      "title": "Common errors",
+      "text": "Missing Inst.ogg or the chart json shows a freeplay load error. A chart without format psych_v1 may be converted and columns can move. Notes need three numbers or the editor and the loader disagree. Character image paths are relative to images/ and have no .png in the json. HTML5 cannot read a mods folder on disk, write replays, or launch external programs. Discord RPC is desktop-only. A replay is skipped when its chart MD5 no longer matches the file. Botplay songs are not recorded. If a note skin name is in list.txt but NOTE_assets-<name>.png is missing, the game keeps the default skin."
+    },
+    {
+      "id": "replays",
+      "title": "OmniBeat replays",
+      "text": "Save Replays is on by default in Gameplay settings. Finishing a song writes replays/<chart>-<time>.json with song, difficulty, chartHash, score, accuracy, rating, date, and inputs. Each input is t (song position ms), k (lane 0-3), and d (true for press). REPLAYS is on the main menu, R opens it there, and Q opens it in Freeplay. Keys 1, 2, and 3 set 0.5x, 1x, and 2x. ENTER pauses. Invalid hashes are left off the list. The saved accuracy is from the recorded run. Playback uses the current note settings."
+    },
+    {
+      "id": "ai-and-tools",
+      "title": "Grok Bot, tools, and bots",
+      "text": "GROK BOT on the main menu, or F3 in the chart and character editors, opens the chat. The default endpoint is https://api.x.ai/v1/chat/completions and the default model is grok-4.7. The key comes from Options, ai-config.json, or the XAI_API_KEY environment variable. Never put a real key in the repo. tools.json and assets/shared/data/ai-tools.json list programs with id, name, category, args, and windows, linux, and mac paths. bots.json and assets/shared/data/ai-bots.json name assistants and their system prompts. Launches always ask the player. FL Studio only opens a file or a MIDI export. The knowledge pack is searched locally and the matching chunks are added to the prompt. JSON the bot writes is checked against the chart and character loaders before it can be saved."
+    },
+    {
+      "id": "note-skins",
+      "title": "Note skins",
+      "text": "Built-in note skins are Default, Future, and Chip. Future and Chip are listed in images/noteSkins/list.txt and use NOTE_assets-future and NOTE_assets-chip. Default uses NOTE_assets. A mod adds a line to images/noteSkins/list.txt and the matching NOTE_assets-<id>.png and xml under images/noteSkins or mods/images/noteSkins. The VIP options menu previews the selected skin and saves noteSkin in the local save. A per-song arrowSkin on the chart overrides the player preference for that song."
+    }
+  ]
+}

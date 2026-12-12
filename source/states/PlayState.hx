@@ -1164,6 +1164,19 @@ class PlayState extends MusicBeatState
 			doScoreBop();
 
 		callOnScripts('onUpdateScore', [miss]);
+
+		#if DISCORD_ALLOWED
+		if (autoUpdateRPC && ClientPrefs.data.discordRPC && !paused)
+		{
+			var now:Float = haxe.Timer.stamp();
+			if (now - lastDiscordPulse > 1.2)
+			{
+				lastDiscordPulse = now;
+				var icon:String = iconP2 != null ? iconP2.getCharacter() : null;
+				DiscordClient.changePresence(detailsText, discordSongState(), icon, true, Math.max(0, songLength - Conductor.songPosition));
+			}
+		}
+		#end
 	}
 
 	public dynamic function updateScoreText()
@@ -1287,7 +1300,7 @@ class PlayState extends MusicBeatState
 
 		#if DISCORD_ALLOWED
 		// Updating Discord Rich Presence (with Time Left)
-		if(autoUpdateRPC) DiscordClient.changePresence(detailsText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter(), true, songLength);
+		if(autoUpdateRPC && ClientPrefs.data.discordRPC) DiscordClient.changePresence(detailsText, discordSongState(), iconP2.getCharacter(), true, songLength);
 		#end
 		setOnScripts('songLength', songLength);
 		callOnScripts('onSongStart');
@@ -1647,22 +1660,31 @@ class PlayState extends MusicBeatState
 		super.onFocusLost();
 		if (!paused && health > 0 && autoUpdateRPC)
 		{
-			DiscordClient.changePresence(detailsPausedText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter());
+			if (ClientPrefs.data.discordRPC)
+				DiscordClient.changePresence(detailsPausedText, discordSongState(), iconP2.getCharacter());
 		}
 	}
 	#end
 
 	// Updating Discord Rich Presence.
 	public var autoUpdateRPC:Bool = true; //performance setting for custom RPC things
+	var lastDiscordPulse:Float = 0;
+
+	function discordSongState():String
+	{
+		var name:String = (SONG != null && SONG.song != null) ? SONG.song : 'Song';
+		return name + ' (' + Difficulty.getString() + ') Score: ' + songScore;
+	}
+
 	function resetRPC(?showTime:Bool = false)
 	{
 		#if DISCORD_ALLOWED
-		if(!autoUpdateRPC) return;
+		if(!autoUpdateRPC || !ClientPrefs.data.discordRPC) return;
 
 		if (showTime)
-			DiscordClient.changePresence(detailsText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter(), true, songLength - Conductor.songPosition - ClientPrefs.data.noteOffset);
+			DiscordClient.changePresence(detailsText, discordSongState(), iconP2.getCharacter(), true, songLength - Conductor.songPosition - ClientPrefs.data.noteOffset);
 		else
-			DiscordClient.changePresence(detailsText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter());
+			DiscordClient.changePresence(detailsText, discordSongState(), iconP2.getCharacter());
 		#end
 	}
 
@@ -1974,7 +1996,7 @@ class PlayState extends MusicBeatState
 		openSubState(new PauseSubState());
 
 		#if DISCORD_ALLOWED
-		if(autoUpdateRPC) DiscordClient.changePresence(detailsPausedText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter());
+		if(autoUpdateRPC && ClientPrefs.data.discordRPC) DiscordClient.changePresence(detailsPausedText, discordSongState(), iconP2.getCharacter());
 		#end
 	}
 
@@ -2071,7 +2093,7 @@ class PlayState extends MusicBeatState
 
 				#if DISCORD_ALLOWED
 				// Game Over doesn't get his its variable because it's only used here
-				if(autoUpdateRPC) DiscordClient.changePresence("Game Over - " + detailsText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter());
+				if(autoUpdateRPC && ClientPrefs.data.discordRPC) DiscordClient.changePresence("Game Over - " + detailsText, discordSongState(), iconP2.getCharacter());
 				#end
 				isDead = true;
 				return true;
@@ -2472,7 +2494,7 @@ class PlayState extends MusicBeatState
 		if (!Replay.watching)
 		{
 			var weekNoMiss:String = WeekData.getWeekFileName() + '_nomiss';
-			checkForAchievement([weekNoMiss, 'ur_bad', 'ur_good', 'hype', 'two_keys', 'toastie' #if BASE_GAME_FILES, 'debugger' #end]);
+			checkForAchievement([weekNoMiss, 'ur_bad', 'ur_good', 'full_combo', 'hype', 'two_keys', 'toastie' #if BASE_GAME_FILES, 'debugger' #end]);
 		}
 		#end
 
@@ -2484,7 +2506,11 @@ class PlayState extends MusicBeatState
 			if (!Replay.watching)
 			{
 				var ratingLabel:String = (ratingFC != null && ratingFC.length > 0) ? ratingFC : ratingName;
-				Replay.finishRecording(songScore, CoolUtil.floorDecimal(percent * 100, 2), ratingLabel);
+				var replayPath:String = Replay.finishRecording(songScore, CoolUtil.floorDecimal(percent * 100, 2), ratingLabel);
+				#if ACHIEVEMENTS_ALLOWED
+				if (replayPath != null)
+					Achievements.unlock('replay_recorded');
+				#end
 				#if !switch
 				Highscore.saveScore(Song.loadedSongName, songScore, storyDifficulty, percent);
 				#end
@@ -2493,6 +2519,9 @@ class PlayState extends MusicBeatState
 
 			if (Replay.watching)
 			{
+				#if ACHIEVEMENTS_ALLOWED
+				Achievements.unlock('replay_watch');
+				#end
 				Mods.loadTopMod();
 				#if DISCORD_ALLOWED DiscordClient.resetClientID(); #end
 				canResync = false;
@@ -2636,6 +2665,10 @@ class PlayState extends MusicBeatState
 		if(!note.ratingDisabled) daRating.hits++;
 		note.rating = daRating.name;
 		score = daRating.score;
+		#if ACHIEVEMENTS_ALLOWED
+		if (!cpuControlled && !note.ratingDisabled)
+			trackSickStreak(daRating.name == 'sick');
+		#end
 
 		if(daRating.noteSplash && !note.noteSplashData.disabled)
 			spawnNoteSplashOnNote(note);
@@ -2989,6 +3022,10 @@ class PlayState extends MusicBeatState
 
 	function noteMissCommon(direction:Int, note:Note = null)
 	{
+		#if ACHIEVEMENTS_ALLOWED
+		if (!cpuControlled)
+			trackSickStreak(false);
+		#end
 		// score and data
 		var subtract:Float = pressMissDamage;
 		if(note != null) subtract = note.missHealth;
@@ -3618,6 +3655,16 @@ class PlayState extends MusicBeatState
 	}
 
 	#if ACHIEVEMENTS_ALLOWED
+	function trackSickStreak(hit:Bool)
+	{
+		if (Achievements.isUnlocked('sick_streak'))
+			return;
+		if (hit)
+			Achievements.addScore('sick_streak');
+		else if (Achievements.getScore('sick_streak') > 0)
+			Achievements.setScore('sick_streak', 0);
+	}
+
 	private function checkForAchievement(achievesToCheck:Array<String> = null)
 	{
 		if(chartingMode) return;
@@ -3638,6 +3685,9 @@ class PlayState extends MusicBeatState
 
 					case 'ur_good':
 						unlock = (ratingPercent >= 1 && !usedPractice);
+
+					case 'full_combo':
+						unlock = (!usedPractice && songMisses < 1 && totalPlayed > 0 && (ratingFC == 'FC' || ratingFC == 'GFC' || ratingFC == 'SFC'));
 
 					case 'oversinging':
 						unlock = (boyfriend.holdTimer >= 10 && !usedPractice);

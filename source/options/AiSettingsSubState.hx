@@ -50,7 +50,12 @@ class AiSettingsSubState extends MusicBeatSubstate
 		if (AiConfig.keyFromEnv)
 			addLabel(40, 490, 'XAI_API_KEY is set and will be used while this key box is empty.');
 
-		var save:PsychUIButton = new PsychUIButton(40, 530, 'Save', onSave, 140, 32);
+		addLabel(40, 520, 'Save training chats');
+		var train:PsychUIButton = new PsychUIButton(40, 546, ClientPrefs.data.aiSaveSessions ? 'On' : 'Off', toggleTraining, 140, 28);
+		train.ID = 7;
+		add(train);
+
+		var save:PsychUIButton = new PsychUIButton(40, 590, 'Save', onSave, 140, 32);
 		add(save);
 		super.create();
 	}
@@ -60,6 +65,17 @@ class AiSettingsSubState extends MusicBeatSubstate
 		var label:FlxText = new FlxText(x, y, 400, text, 16);
 		label.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, LEFT);
 		add(label);
+	}
+
+	function toggleTraining()
+	{
+		ClientPrefs.data.aiSaveSessions = !ClientPrefs.data.aiSaveSessions;
+		for (member in members)
+		{
+			var button:PsychUIButton = Std.downcast(member, PsychUIButton);
+			if (button != null && button.ID == 7)
+				button.text.text = ClientPrefs.data.aiSaveSessions ? 'On' : 'Off';
+		}
 	}
 
 	function onSave()

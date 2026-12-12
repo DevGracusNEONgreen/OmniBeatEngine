@@ -80,6 +80,8 @@ import states.TitleState;
 	public var aiModel:String = 'grok-4.7';
 	public var aiApiKey:String = '';
 	public var aiBot:String = 'grok';
+	public var aiSaveSessions:Bool = false;
+	public var vipTheme:Int = 0;
 	public var loadingScreen:Bool = true;
 	public var language:String = 'en-US';
 }

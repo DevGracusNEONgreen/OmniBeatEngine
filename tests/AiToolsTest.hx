@@ -70,6 +70,21 @@ class AiToolsTest
 		eq('next bot', backend.ai.BotIndex.step(bots, 'grok', 1).id, 'art');
 		eq('bot prompt', backend.ai.BotIndex.find(bots, 'art').system, 'Art.');
 
+		var docs:Array<String> = ['chart notes bpm section', 'discord presence score', 'character image animations'];
+		var hit:Array<Int> = backend.ai.Bm25.top(docs, 'chart bpm notes', 1);
+		eq('bm25 picks the chart', hit.length > 0 && hit[0] == 0, true);
+		eq('bm25 empty query', backend.ai.Bm25.top(docs, '!!!', 2).length, 0);
+
+		var goodChart = '{"format":"psych_v1","song":"Test","bpm":120,"speed":1,"notes":[{"sectionBeats":4,"mustHitSection":true,"sectionNotes":[[0,0,0],[500,4,100]]}]}';
+		var chartCheck = backend.ai.JsonShape.check(goodChart);
+		eq('chart ok', chartCheck.ok, true);
+		eq('chart kind', chartCheck.kind, 'chart');
+		var bad = backend.ai.JsonShape.check('{"notes":[{"sectionNotes":[[0]]}]}');
+		eq('short note rejected', bad.ok, false);
+		var character = backend.ai.JsonShape.check('{"image":"characters/BF","animations":[{"anim":"idle","name":"BF idle"}]}');
+		eq('character ok', character.ok, true);
+		eq('fence extract', backend.ai.JsonShape.fenced('hi\n```json\n{"a":1}\n```').length, 1);
+
 		if (failed > 0)
 		{
 			Sys.println('$failed failed');

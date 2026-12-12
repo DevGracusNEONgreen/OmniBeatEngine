@@ -12,6 +12,8 @@ exports/
 /ai-config.json
 /tools.json
 /bots.json
+/training/sessions/
+/training/*.jsonl
 .vscode/*
 .haxelib/
 *.code-workspace

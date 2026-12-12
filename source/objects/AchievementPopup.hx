@@ -127,6 +127,9 @@ class AchievementPopup extends openfl.display.Sprite {
 		{
 			lerpTime = Math.min(1, lerpTime + elapsed);
 			y = ((FlxEase.elasticOut(lerpTime) * (intendedY + 130)) - 130) * lastScale;
+			var pulse:Float = 1 + (1 - lerpTime) * 0.12;
+			scaleX = lastScale * pulse;
+			scaleY = lastScale * pulse;
 		}
 		else
 		{
