@@ -3,6 +3,7 @@ package substates;
 import backend.WeekData;
 import backend.Highscore;
 import backend.Song;
+import backend.Replay;
 
 import flixel.util.FlxStringUtil;
 
@@ -322,7 +323,9 @@ class PauseSubState extends MusicBeatSubstate
 
 					PlayState.instance.canResync = false;
 					Mods.loadTopMod();
-					if(PlayState.isStoryMode)
+					if (Replay.watching)
+						MusicBeatState.switchState(Replay.menuState());
+					else if(PlayState.isStoryMode)
 						MusicBeatState.switchState(new StoryMenuState());
 					else 
 						MusicBeatState.switchState(new FreeplayState());

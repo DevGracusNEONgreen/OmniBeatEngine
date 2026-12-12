@@ -4,6 +4,7 @@ import backend.Highscore;
 import backend.StageData;
 import backend.WeekData;
 import backend.Song;
+import backend.Replay;
 import backend.Rating;
 
 import flixel.FlxBasic;
@@ -304,6 +305,18 @@ class PlayState extends MusicBeatState
 		practiceMode = ClientPrefs.getGameplaySetting('practice');
 		cpuControlled = ClientPrefs.getGameplaySetting('botplay');
 		guitarHeroSustains = ClientPrefs.data.guitarHeroSustains;
+		if (Replay.watching)
+		{
+			cpuControlled = false;
+			playbackRate = 1;
+			Replay.preparePlayback();
+		}
+		else
+		{
+			var songId:String = Song.loadedChartSong != null && Song.loadedChartSong.length > 0 ? Song.loadedChartSong : Paths.formatToSongPath(SONG.song);
+			var chartId:String = Song.loadedChartId != null && Song.loadedChartId.length > 0 ? Song.loadedChartId : songId;
+			Replay.beginRecording(songId, SONG.song, Difficulty.getString(), chartId, !cpuControlled && !chartingMode && ClientPrefs.data.replayAutoSave);
+		}
 
 		// var gameCam:FlxCamera = FlxG.camera;
 		camGame = initPsychCamera();
@@ -566,6 +579,16 @@ class PlayState extends MusicBeatState
 		uiGroup.cameras = [camHUD];
 		noteGroup.cameras = [camHUD];
 		comboGroup.cameras = [camHUD];
+
+		if (Replay.watching)
+		{
+			replayWatermark = new FlxText(0, 8, FlxG.width, Replay.watermark(playbackRate), 20);
+			replayWatermark.setFormat(Paths.font('vcr.ttf'), 20, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			replayWatermark.scrollFactor.set();
+			replayWatermark.borderSize = 1.5;
+			replayWatermark.cameras = [camHUD];
+			add(replayWatermark);
+		}
 
 		startingSong = true;
 
@@ -1141,6 +1164,19 @@ class PlayState extends MusicBeatState
 			doScoreBop();
 
 		callOnScripts('onUpdateScore', [miss]);
+
+		#if DISCORD_ALLOWED
+		if (autoUpdateRPC && ClientPrefs.data.discordRPC && !paused)
+		{
+			var now:Float = haxe.Timer.stamp();
+			if (now - lastDiscordPulse > 1.2)
+			{
+				lastDiscordPulse = now;
+				var icon:String = iconP2 != null ? iconP2.getCharacter() : null;
+				DiscordClient.changePresence(detailsText, discordSongState(), icon, true, Math.max(0, songLength - Conductor.songPosition));
+			}
+		}
+		#end
 	}
 
 	public dynamic function updateScoreText()
@@ -1199,6 +1235,9 @@ class PlayState extends MusicBeatState
 		FlxG.sound.music.pause();
 		vocals.pause();
 		opponentVocals.pause();
+
+		if (Replay.watching)
+			Replay.seek(time);
 
 		FlxG.sound.music.time = time - Conductor.offset;
 		#if FLX_PITCH FlxG.sound.music.pitch = playbackRate; #end
@@ -1261,7 +1300,7 @@ class PlayState extends MusicBeatState
 
 		#if DISCORD_ALLOWED
 		// Updating Discord Rich Presence (with Time Left)
-		if(autoUpdateRPC) DiscordClient.changePresence(detailsText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter(), true, songLength);
+		if(autoUpdateRPC && ClientPrefs.data.discordRPC) DiscordClient.changePresence(detailsText, discordSongState(), iconP2.getCharacter(), true, songLength);
 		#end
 		setOnScripts('songLength', songLength);
 		callOnScripts('onSongStart');
@@ -1621,22 +1660,31 @@ class PlayState extends MusicBeatState
 		super.onFocusLost();
 		if (!paused && health > 0 && autoUpdateRPC)
 		{
-			DiscordClient.changePresence(detailsPausedText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter());
+			if (ClientPrefs.data.discordRPC)
+				DiscordClient.changePresence(detailsPausedText, discordSongState(), iconP2.getCharacter());
 		}
 	}
 	#end
 
 	// Updating Discord Rich Presence.
 	public var autoUpdateRPC:Bool = true; //performance setting for custom RPC things
+	var lastDiscordPulse:Float = 0;
+
+	function discordSongState():String
+	{
+		var name:String = (SONG != null && SONG.song != null) ? SONG.song : 'Song';
+		return name + ' (' + Difficulty.getString() + ') Score: ' + songScore;
+	}
+
 	function resetRPC(?showTime:Bool = false)
 	{
 		#if DISCORD_ALLOWED
-		if(!autoUpdateRPC) return;
+		if(!autoUpdateRPC || !ClientPrefs.data.discordRPC) return;
 
 		if (showTime)
-			DiscordClient.changePresence(detailsText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter(), true, songLength - Conductor.songPosition - ClientPrefs.data.noteOffset);
+			DiscordClient.changePresence(detailsText, discordSongState(), iconP2.getCharacter(), true, songLength - Conductor.songPosition - ClientPrefs.data.noteOffset);
 		else
-			DiscordClient.changePresence(detailsText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter());
+			DiscordClient.changePresence(detailsText, discordSongState(), iconP2.getCharacter());
 		#end
 	}
 
@@ -1697,6 +1745,22 @@ class PlayState extends MusicBeatState
 			botplayTxt.alpha = 1 - Math.sin((Math.PI * botplaySine) / 180);
 		}
 
+		if (Replay.watching && !paused && subState == null && startedCountdown)
+		{
+			var nextRate:Null<Float> = null;
+			if (FlxG.keys.justPressed.ONE)
+				nextRate = 0.5;
+			else if (FlxG.keys.justPressed.TWO)
+				nextRate = 1;
+			else if (FlxG.keys.justPressed.THREE)
+				nextRate = 2;
+			if (nextRate != null && nextRate != playbackRate)
+			{
+				playbackRate = nextRate;
+				refreshReplayWatermark();
+			}
+		}
+
 		if (controls.PAUSE && startedCountdown && canPause)
 		{
 			var ret:Dynamic = callOnScripts('onPause', null, true);
@@ -1705,7 +1769,7 @@ class PlayState extends MusicBeatState
 			}
 		}
 
-		if(!endingSong && !inCutscene && allowDebugKeys)
+		if(!endingSong && !inCutscene && allowDebugKeys && !Replay.watching)
 		{
 			if (controls.justPressed('debug_1'))
 				openChartEditor();
@@ -1764,7 +1828,7 @@ class PlayState extends MusicBeatState
 		FlxG.watch.addQuick("stepShit", curStep);
 
 		// RESET = Quick Game Over Screen
-		if (!ClientPrefs.data.noReset && controls.RESET && canReset && !inCutscene && startedCountdown && !endingSong)
+		if (!ClientPrefs.data.noReset && controls.RESET && canReset && !inCutscene && startedCountdown && !endingSong && !Replay.watching)
 		{
 			health = 0;
 			trace("RESET = True");
@@ -1932,7 +1996,7 @@ class PlayState extends MusicBeatState
 		openSubState(new PauseSubState());
 
 		#if DISCORD_ALLOWED
-		if(autoUpdateRPC) DiscordClient.changePresence(detailsPausedText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter());
+		if(autoUpdateRPC && ClientPrefs.data.discordRPC) DiscordClient.changePresence(detailsPausedText, discordSongState(), iconP2.getCharacter());
 		#end
 	}
 
@@ -2029,7 +2093,7 @@ class PlayState extends MusicBeatState
 
 				#if DISCORD_ALLOWED
 				// Game Over doesn't get his its variable because it's only used here
-				if(autoUpdateRPC) DiscordClient.changePresence("Game Over - " + detailsText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter());
+				if(autoUpdateRPC && ClientPrefs.data.discordRPC) DiscordClient.changePresence("Game Over - " + detailsText, discordSongState(), iconP2.getCharacter());
 				#end
 				isDead = true;
 				return true;
@@ -2427,19 +2491,47 @@ class PlayState extends MusicBeatState
 		seenCutscene = false;
 
 		#if ACHIEVEMENTS_ALLOWED
-		var weekNoMiss:String = WeekData.getWeekFileName() + '_nomiss';
-		checkForAchievement([weekNoMiss, 'ur_bad', 'ur_good', 'hype', 'two_keys', 'toastie' #if BASE_GAME_FILES, 'debugger' #end]);
+		if (!Replay.watching)
+		{
+			var weekNoMiss:String = WeekData.getWeekFileName() + '_nomiss';
+			checkForAchievement([weekNoMiss, 'ur_bad', 'ur_good', 'full_combo', 'hype', 'two_keys', 'toastie' #if BASE_GAME_FILES, 'debugger' #end]);
+		}
 		#end
 
 		var ret:Dynamic = callOnScripts('onEndSong', null, true);
 		if(ret != LuaUtils.Function_Stop && !transitioning)
 		{
-			#if !switch
 			var percent:Float = ratingPercent;
 			if(Math.isNaN(percent)) percent = 0;
-			Highscore.saveScore(Song.loadedSongName, songScore, storyDifficulty, percent);
-			#end
+			if (!Replay.watching)
+			{
+				var ratingLabel:String = (ratingFC != null && ratingFC.length > 0) ? ratingFC : ratingName;
+				var replayPath:String = Replay.finishRecording(songScore, CoolUtil.floorDecimal(percent * 100, 2), ratingLabel);
+				#if ACHIEVEMENTS_ALLOWED
+				if (replayPath != null)
+					Achievements.unlock('replay_recorded');
+				#end
+				#if !switch
+				Highscore.saveScore(Song.loadedSongName, songScore, storyDifficulty, percent);
+				#end
+			}
 			playbackRate = 1;
+
+			if (Replay.watching)
+			{
+				#if ACHIEVEMENTS_ALLOWED
+				Achievements.unlock('replay_watch');
+				#end
+				Mods.loadTopMod();
+				#if DISCORD_ALLOWED DiscordClient.resetClientID(); #end
+				canResync = false;
+				var replayMenu = Replay.menuState();
+				MusicBeatState.switchState(replayMenu);
+				FlxG.sound.playMusic(Paths.music('freakyMenu'));
+				changedDifficulty = false;
+				transitioning = true;
+				return true;
+			}
 
 			if (chartingMode)
 			{
@@ -2573,6 +2665,10 @@ class PlayState extends MusicBeatState
 		if(!note.ratingDisabled) daRating.hits++;
 		note.rating = daRating.name;
 		score = daRating.score;
+		#if ACHIEVEMENTS_ALLOWED
+		if (!cpuControlled && !note.ratingDisabled)
+			trackSickStreak(daRating.name == 'sick');
+		#end
 
 		if(daRating.noteSplash && !note.noteSplashData.disabled)
 			spawnNoteSplashOnNote(note);
@@ -2688,8 +2784,25 @@ class PlayState extends MusicBeatState
 	}
 
 	public var strumsBlocked:Array<Bool> = [];
+	var replayWatermark:FlxText;
+
+	function replayStamp():Float
+	{
+		if (FlxG.sound.music != null)
+			return FlxG.sound.music.time + Conductor.offset;
+		return Conductor.songPosition;
+	}
+
+	function refreshReplayWatermark()
+	{
+		if (replayWatermark != null)
+			replayWatermark.text = Replay.watermark(playbackRate);
+	}
+
 	private function onKeyPress(event:KeyboardEvent):Void
 	{
+		if (Replay.watching)
+			return;
 
 		var eventKey:FlxKey = event.keyCode;
 		var key:Int = getKeyFromEvent(keysArray, eventKey);
@@ -2708,6 +2821,7 @@ class PlayState extends MusicBeatState
 	private function keyPressed(key:Int)
 	{
 		if(cpuControlled || paused || inCutscene || key < 0 || key >= playerStrums.length || !generatedMusic || endingSong || boyfriend.stunned) return;
+		Replay.record(replayStamp(), key, true);
 
 		var ret:Dynamic = callOnScripts('onKeyPressPre', [key]);
 		if(ret == LuaUtils.Function_Stop) return;
@@ -2778,6 +2892,8 @@ class PlayState extends MusicBeatState
 
 	private function onKeyRelease(event:KeyboardEvent):Void
 	{
+		if (Replay.watching)
+			return;
 		var eventKey:FlxKey = event.keyCode;
 		var key:Int = getKeyFromEvent(keysArray, eventKey);
 		if(!controls.controllerMode && key > -1) keyReleased(key);
@@ -2786,6 +2902,7 @@ class PlayState extends MusicBeatState
 	private function keyReleased(key:Int)
 	{
 		if(cpuControlled || !startedCountdown || paused || key < 0 || key >= playerStrums.length) return;
+		Replay.record(replayStamp(), key, false);
 
 		var ret:Dynamic = callOnScripts('onKeyReleasePre', [key]);
 		if(ret == LuaUtils.Function_Stop) return;
@@ -2826,6 +2943,18 @@ class PlayState extends MusicBeatState
 			holdArray.push(controls.pressed(key));
 			pressArray.push(controls.justPressed(key));
 			releaseArray.push(controls.justReleased(key));
+		}
+
+		if (Replay.watching)
+		{
+			Replay.playDue(Conductor.songPosition, keyPressed, keyReleased);
+			for (i in 0...holdArray.length)
+				holdArray[i] = i < Replay.held.length && Replay.held[i];
+			for (i in 0...pressArray.length)
+			{
+				pressArray[i] = false;
+				releaseArray[i] = false;
+			}
 		}
 
 		// TO DO: Find a better way to handle controller inputs, this should work for now
@@ -2893,6 +3022,10 @@ class PlayState extends MusicBeatState
 
 	function noteMissCommon(direction:Int, note:Note = null)
 	{
+		#if ACHIEVEMENTS_ALLOWED
+		if (!cpuControlled)
+			trackSickStreak(false);
+		#end
 		// score and data
 		var subtract:Float = pressMissDamage;
 		if(note != null) subtract = note.missHealth;
@@ -3522,6 +3655,16 @@ class PlayState extends MusicBeatState
 	}
 
 	#if ACHIEVEMENTS_ALLOWED
+	function trackSickStreak(hit:Bool)
+	{
+		if (Achievements.isUnlocked('sick_streak'))
+			return;
+		if (hit)
+			Achievements.addScore('sick_streak');
+		else if (Achievements.getScore('sick_streak') > 0)
+			Achievements.setScore('sick_streak', 0);
+	}
+
 	private function checkForAchievement(achievesToCheck:Array<String> = null)
 	{
 		if(chartingMode) return;
@@ -3542,6 +3685,9 @@ class PlayState extends MusicBeatState
 
 					case 'ur_good':
 						unlock = (ratingPercent >= 1 && !usedPractice);
+
+					case 'full_combo':
+						unlock = (!usedPractice && songMisses < 1 && totalPlayed > 0 && (ratingFC == 'FC' || ratingFC == 'GFC' || ratingFC == 'SFC'));
 
 					case 'oversinging':
 						unlock = (boyfriend.holdTimer >= 10 && !usedPractice);

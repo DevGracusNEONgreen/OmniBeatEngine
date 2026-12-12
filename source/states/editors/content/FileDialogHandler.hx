@@ -6,7 +6,9 @@ import openfl.events.IOErrorEvent;
 import flash.net.FileFilter;
 
 import haxe.Exception;
+#if sys
 import sys.io.File;
+#end
 import lime.ui.*;
 
 import flixel.FlxBasic;
@@ -103,7 +105,17 @@ class FileDialogHandler extends FlxBasic
 	{
 		@:privateAccess
 		this.path = _fileRef.__path;
+		#if sys
 		this.data = File.getContent(this.path);
+		#else
+		// HTML5 file dialogs hand back bytes instead of a real filesystem path.
+		if(_fileRef.data != null)
+		{
+			_fileRef.data.position = 0;
+			this.data = _fileRef.data.readUTFBytes(_fileRef.data.length);
+		}
+		else this.data = '';
+		#end
 		this.completed = true;
 		trace('Loaded file from: $path');
 
@@ -231,8 +243,8 @@ class FileReferenceCustom extends FileReference
 			modificationDate = Date.fromTime(file.lastModified);
 			creationDate = modificationDate;
 			size = file.size;
-			type = "." + Path.extension(file.name);
-			name = Path.withoutDirectory(file.name);
+			type = "." + haxe.io.Path.extension(file.name);
+			name = haxe.io.Path.withoutDirectory(file.name);
 			__path = file.name;
 			dispatchEvent(new Event(Event.SELECT));
 		}

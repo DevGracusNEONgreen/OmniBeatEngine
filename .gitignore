@@ -7,9 +7,15 @@ art/buildScripts/test_x64-debug-officialrelease.bat
 
 ### VS Code
 export/*
+replays/
+exports/
+/ai-config.json
+/tools.json
+/bots.json
+/training/sessions/
+/training/*.jsonl
 .vscode/*
 .haxelib/
-.github/
 *.code-workspace
 vs_Community.exe
 # Local history which shouldn't be shared.

@@ -1,4 +1,6 @@
 #if !macro
+// Set -D omnibeat_unit_test to compile ChartNavigationTest without Flixel.
+#if !omnibeat_unit_test
 //Discord API
 #if DISCORD_ALLOWED
 import backend.Discord;
@@ -18,7 +20,10 @@ import backend.Achievements;
 import sys.*;
 import sys.io.*;
 #elseif js
-import js.html.*;
+// Do not `import js.html.*` here. It defines File, FileSystem, and Option,
+// which hide sys.io.File, sys.FileSystem, and options.Option.
+import backend.shims.SysFile as File;
+import backend.shims.SysFileSystem as FileSystem;
 #end
 
 import backend.Paths;
@@ -64,4 +69,5 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.addons.transition.FlxTransitionableState;
 
 using StringTools;
+#end
 #end

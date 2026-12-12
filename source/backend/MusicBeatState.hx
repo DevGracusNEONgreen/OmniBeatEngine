@@ -75,6 +75,7 @@ class MusicBeatState extends FlxState
 		}
 
 		if(FlxG.save.data != null) FlxG.save.data.fullscreen = FlxG.fullscreen;
+		WorldShaderDriver.sync(FlxG.camera, elapsed);
 		
 		stagesFunc(function(stage:BaseStage) {
 			stage.update(elapsed);

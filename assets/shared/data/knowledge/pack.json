@@ -1,0 +1,135 @@
+{
+  "version": 2,
+  "chunks": [
+    {
+      "id": "chart-json",
+      "title": "Chart JSON",
+      "text": "OmniBeat saves charts as psych_v1, the Psych Engine 1.0 format. Song.parseJSON unwraps a top-level song object. Required chart fields: song (display name), bpm (number), speed (scroll speed), notes (array of sections), player1, player2, gfVersion, stage, needsVoices, format. Set format to psych_v1 so the loader does not run the legacy converter. A section has sectionBeats (usually 4), mustHitSection (camera focus, not who owns the columns), optional gfSection, altAnim, bpm, changeBPM, and sectionNotes. Each note is [timeMs, column, sustainMs] plus an optional note type string. Columns 0-3 are the player: left, down, up, right. Columns 4-7 are the opponent in the same order. Sustain length is milliseconds. 0 is a tap. Events usually live in a separate events.json, not inside the chart notes. Slowa kluczowe PL / słowa kluczowe: wykres, nuty, strzalki, strzałki, sekcja, BPM, format psych_v1, chart, kolumny."
+    },
+    {
+      "id": "events",
+      "title": "Song events",
+      "text": "events.json is {\"song\":{\"events\":[[timeMs, [[eventName, value1, value2]]]]}}. Common built-in events include Hey!, Add Camera Zoom, Play Animation, Change Character, and Set Cam Zoom. The chart editor writes bookmarks as events. A negative note column in older charts was converted into an event by Song.convert. Custom events load mods/custom_events/<EventName>.lua or .hx when that event name appears in the chart. Value 1 and value 2 are strings. Slowa kluczowe PL / słowa kluczowe: zdarzenia, event, eventy, events.json, zmiana kamery, zdarzenie piosenki."
+    },
+    {
+      "id": "note-types",
+      "title": "Note types",
+      "text": "The fourth field of a note is the note type string. Built-in examples used by the chart editor are Alt Animation, Hey!, Hurt Note, GF Sing, and No Animation. Empty or null means a normal note. Custom types load mods/custom_notetypes/<type>.lua or .hx. Hurt notes make the player miss if they hit them. GF Sing makes Girlfriend sing. Alt Animation plays the alt sing animation. No Animation hits the note without a sing pose. Slowa kluczowe PL / słowa kluczowe: typ nuty, typy nut, nuta, nuty, strzalki, strzałki, hurt note."
+    },
+    {
+      "id": "character-json",
+      "title": "Character JSON",
+      "text": "Character files live at characters/<id>.json. Character.loadCharacterFile reads image (atlas path without extension, such as characters/BOYFRIEND), animations, position, camera_position, healthicon, sing_duration, flip_x, scale, no_antialiasing, healthbar_colors, and optional vocals_file. Each animation object needs anim (the engine name such as idle, singLEFT, singDOWN, singUP, singRIGHT, and the miss variants) and name (the sparrow prefix). Also used: fps, loop, indices, offsets. The spritesheet is images/<image>.png with a matching xml. A missing file falls back to bf and shows an error. Do not invent animation names the spritesheet does not contain. Slowa kluczowe PL / słowa kluczowe: postac, postać, postacie, postać JSON, animacje, sprite, atlas, ikona."
+    },
+    {
+      "id": "stage-week",
+      "title": "Stage and week JSON",
+      "text": "Stage JSON uses boyfriend, girlfriend, and opponent as [x, y], plus camera_boyfriend, camera_opponent, camera_girlfriend, defaultZoom, camera_speed, hide_girlfriend, directory, and preload. preload maps image paths to a load priority. Week JSON songs are [song name, freeplay icon, [r, g, b]]. weekCharacters is [opponent, player, girlfriend]. Also storyName, weekName, weekBefore, weekBackground, startUnlocked, hideStoryMode, hideFreeplay. Files live in weeks/<id>.json and stages/<id>.json. Slowa kluczowe PL / słowa kluczowe: scena, stage, tydzien, tydzień, week, tygodnie."
+    },
+    {
+      "id": "mod-folders",
+      "title": "Mod folders",
+      "text": "A mod is mods/<mod-name>/. Paths mirror assets. songs/<id>/Inst.ogg, Voices-Player.ogg, and Voices-Opponent.ogg. data/<id>/<id>.json is the chart, with optional -<difficulty> files and events.json. characters/<id>.json, stages/<id>.json, weeks/<id>.json. images, sounds, and music override the base game when the relative path matches. scripts/*.lua or .hx run every song. data/<song>/*.lua runs for that song. characters/<id>.lua runs while that character is loaded. stages/<id>.lua runs for that stage. Note skins: images/noteSkins/list.txt plus images/noteSkins/NOTE_assets-<skin>.png and xml. The skin name in the list becomes the postfix, lowercased, with spaces as underscores. Slowa kluczowe PL / słowa kluczowe: mod, mody, folder moda, pliki, katalog, struktura moda."
+    },
+    {
+      "id": "lua-api",
+      "title": "Lua modding API",
+      "text": "Lua callbacks include onCreate, onCreatePost, onDestroy, onSongStart, onSectionHit, onBeatHit, onStepHit, onUpdate, onUpdatePost, onStartCountdown, onCountdownTick, onUpdateScore, goodNoteHit, noteMiss, onPause, and onEndSong. Return Function_Stop from a pre callback to cancel the engine action. version is the Psych Engine version string 1.0.4. omnibeatVersion is the OmniBeat version. songName, bpm, scrollSpeed, and curBpm are set on the script. The long-form API is the Psych Engine Lua reference. Keep scripts in the mod folders above. Do not call Function_Stop unless you mean to block the hit, the pause, or the song end. Slowa kluczowe PL / słowa kluczowe: skrypt lua, skrypt Lua, callback, funkcje lua, modyfikacja."
+    },
+    {
+      "id": "hscript",
+      "title": "HScript",
+      "text": "HScript files use the same folders as Lua but end in .hx. They are loaded when HSCRIPT_ALLOWED is on, which is the desktop default. Template callbacks match the Lua names: onCreate, onCreatePost, onBeatHit, onStepHit, onUpdate. A loading-screen script can live at mods/<mod>/data/LoadingScreen.hx. HScript runs in the engine process, so a script error is printed and that script stops. Prefer Lua for mods that should match existing Psych tutorials. Slowa kluczowe PL / słowa kluczowe: hscript, skrypt hx, skrypt .hx."
+    },
+    {
+      "id": "common-errors",
+      "title": "Common errors",
+      "text": "Missing Inst.ogg or the chart json shows a freeplay load error. A chart without format psych_v1 may be converted and columns can move. Notes need three numbers or the editor and the loader disagree. Character image paths are relative to images/ and have no .png in the json. HTML5 cannot read a mods folder on disk, write replays, or launch external programs. Discord RPC is desktop-only. A replay is skipped when its chart MD5 no longer matches the file. Botplay songs are not recorded. If a note skin name is in list.txt but NOTE_assets-<name>.png is missing, the game keeps the default skin. Slowa kluczowe PL / słowa kluczowe: blad, błąd, bledy, błędy, nie dziala, nie działa, problem, crash."
+    },
+    {
+      "id": "replays",
+      "title": "OmniBeat replays",
+      "text": "Save Replays is on by default in Gameplay settings. Finishing a song writes replays/<chart>-<time>.json with song, difficulty, chartHash, score, accuracy, rating, date, and inputs. Each input is t (song position ms), k (lane 0-3), and d (true for press). REPLAYS is on the main menu, R opens it there, and Q opens it in Freeplay. Keys 1, 2, and 3 set 0.5x, 1x, and 2x. ENTER pauses. Invalid hashes are left off the list. The saved accuracy is from the recorded run. Playback uses the current note settings. Slowa kluczowe PL / słowa kluczowe: powtorka, powtórka, powtorki, powtórki, nagranie, replay."
+    },
+    {
+      "id": "ai-and-tools",
+      "title": "Grok Bot, tools, and bots",
+      "text": "GROK BOT on the main menu, or F3 in the chart and character editors, opens the chat. The default endpoint is https://api.x.ai/v1/chat/completions and the default model is grok-4.7. The key comes from Options, ai-config.json, or the XAI_API_KEY environment variable. Never put a real key in the repo. tools.json and assets/shared/data/ai-tools.json list programs with id, name, category, args, and windows, linux, and mac paths. bots.json and assets/shared/data/ai-bots.json name assistants and their system prompts. Launches always ask the player. FL Studio only opens a file or a MIDI export. The knowledge pack is searched locally and the matching chunks are added to the prompt. JSON the bot writes is checked against the chart and character loaders before it can be saved. Slowa kluczowe PL / słowa kluczowe: czat AI, grok bot, bot, narzedzia, narzędzia, programy, klucz API."
+    },
+    {
+      "id": "note-skins",
+      "title": "Note skins",
+      "text": "Built-in note skins are Default, Future, and Chip. Future and Chip are listed in images/noteSkins/list.txt and use NOTE_assets-future and NOTE_assets-chip. Default uses NOTE_assets. A mod adds a line to images/noteSkins/list.txt and the matching NOTE_assets-<id>.png and xml under images/noteSkins or mods/images/noteSkins. The VIP options menu previews the selected skin and saves noteSkin in the local save. A per-song arrowSkin on the chart overrides the player preference for that song. Slowa kluczowe PL / słowa kluczowe: skin nut, skorka, skórka, wyglad strzalek, wygląd strzałek, VIP."
+    },
+    {
+      "id": "lua-custom-event",
+      "title": "Lua custom event",
+      "text": "A custom event is a chart event whose name is not built in. Put mods/custom_events/<EventName>.lua (or .hx). The file loads when the chart uses that event. Handle it in onEvent(name, value1, value2, strumTime) and compare name. onEventPushed(name, value1, value2, strumTime) is called for every event note and is recommended for precaching assets. eventEarlyTrigger(name, value1, value2, strumTime) can return milliseconds to trigger an event early. The chart editor lists custom_events/*.txt as event descriptions. Example: function onEvent(name, value1, value2, strumTime) if name == 'My Event' then cameraShake('camGame', 0.01, 0.3) end end. Value 1 and value 2 arrive as strings. Slowa kluczowe PL / słowa kluczowe: wlasne zdarzenie, własne zdarzenie, event lua, custom event, onEvent."
+    },
+    {
+      "id": "lua-custom-note-type",
+      "title": "Lua custom note type",
+      "text": "A custom note type is the optional fourth field of a note, for example [1000, 2, 0, \"My Note\"]. Put mods/custom_notetypes/<type>.lua (or .hx); it loads when a chart uses that type. React in goodNoteHit(id, noteData, noteType, isSustainNote) for the player and opponentNoteHit for the opponent, and in noteMiss(id, direction, noteType, isSustainNote). Compare noteType with the type name. goodNoteHitPre runs before the hit calculations. In HScript the same callbacks receive a Note object instead of separate arguments. Built-in types: Alt Animation, Hey!, Hurt Note, GF Sing, No Animation. Slowa kluczowe PL / słowa kluczowe: wlasny typ nuty, własny typ nuty, custom note, goodNoteHit, nuta specjalna."
+    },
+    {
+      "id": "lua-tweens",
+      "title": "Lua tweens and note tweens",
+      "text": "doTweenX(tag, vars, value, duration, ease) and doTweenY, doTweenAlpha, doTweenAngle, doTweenColor move a property over time in seconds. vars is an object name, optionally with a dotted property. doTweenZoom(tag, camera, value, duration, ease) tweens a camera zoom; camera names are camGame, camHUD, camOther (or game, hud, other). noteTweenX(tag, note, value, duration, ease), noteTweenY, noteTweenAlpha and noteTweenAngle tween a strum note; note is its index in strumLineNotes. Starting a tween with a tag cancels the previous tween with that tag. Default ease is linear. Ease names include quadIn, quadOut, quadInOut, sineInOut, expoOut, elasticOut, backOut, bounceOut. onTweenCompleted(tag, vars) fires when a tween ends; cancelTween(tag) stops one. Slowa kluczowe PL / słowa kluczowe: tween, animacja, przesuniecie, przesunięcie, plynne przejscie, płynne przejście, zanikanie."
+    },
+    {
+      "id": "lua-camera",
+      "title": "Lua camera effects",
+      "text": "cameraShake(camera, intensity, duration) shakes a camera, cameraFlash(camera, color, duration, forced) flashes it, and cameraFade(camera, color, duration, forced, fadeOut) fades it. Camera names: camGame, camHUD, camOther. doTweenZoom(tag, camera, value, duration, ease) animates zoom. onMoveCamera(focus) is called when the camera focuses on a character; focus is 'boyfriend', 'dad' or 'gf'. The built-in events Add Camera Zoom and Set Cam Zoom change zoom from the chart. Slowa kluczowe PL / słowa kluczowe: kamera, trzesienie kamery, trzęsienie kamery, zoom, przyblizenie, przybliżenie, blysk, błysk."
+    },
+    {
+      "id": "lua-sprites-properties",
+      "title": "Lua sprites and properties",
+      "text": "makeLuaSprite(tag, image, x, y) creates a sprite; image is a path under images/ without .png. addLuaSprite(tag, inFront) adds it to the scene; inFront true draws it above. makeAnimatedLuaSprite(tag, image, x, y) is for animated sprites, then luaSpriteAddAnimationByPrefix and luaSpritePlayAnimation. setProperty(variable, value) and getProperty(variable) read and write fields, for example setProperty('boyfriend.x', 100). getPropertyFromGroup('notes', id, 'strumTime') reads a note in a group. setPropertyFromClass and getPropertyFromClass access static class fields. makeLuaText(tag, text, width, x, y) makes text; addLuaText shows it. playSound(sound, volume, tag, loop) plays a sound from sounds/. setVar(name, value) and getVar(name) share values between scripts. Slowa kluczowe PL / słowa kluczowe: sprite, obrazek, grafika, wlasciwosc, właściwość, tekst, napis, dzwiek, dźwięk."
+    },
+    {
+      "id": "hscript-practical",
+      "title": "HScript practical usage",
+      "text": "HScript (.hx) uses Haxe-like syntax with braces and semicolons. Preloaded classes include PlayState, Paths, Conductor, ClientPrefs, FlxG, FlxSprite, FlxTween, FlxEase, FlxTimer, Character, Note, FlxRuntimeShader. game is the current FlxG.state. Import other classes with a normal import statement; addHaxeLibrary is deprecated. Callbacks match Lua names, but goodNoteHit(note:Note), opponentNoteHit(note:Note) and noteMiss(note:Note) receive the Note object. Return Function_Stop, Function_StopHScript or Function_StopAll where Lua would. A script error is printed and that script stops. Files go in the same folders as Lua: mods/scripts, mods/data/<song>, mods/custom_events, mods/custom_notetypes. Slowa kluczowe PL / słowa kluczowe: hscript, skrypt hx, klasy, import, PlayState."
+    },
+    {
+      "id": "shaders",
+      "title": "Shaders in Lua",
+      "text": "Runtime shaders are GLSL files in shaders/: <name>.frag and/or <name>.vert. They are searched in the current mod's shaders/, global mods, mods/shaders/ and the shared shaders/ folder. initLuaShader(name) loads the shader and returns false if disabled or missing. setSpriteShader(obj, shader) applies it to a sprite, for example setSpriteShader('boyfriend', 'myShader'); it initializes the shader if needed. removeSpriteShader(obj) removes it. Set uniforms with setShaderFloat, setShaderInt, setShaderBool, the Array variants, and setShaderSampler2D(obj, prop, imagePath). Read them with getShaderFloat and similar. All of these do nothing when the Shaders option (ClientPrefs shaders) is off. Desktop only; HTML5 reports the platform as unsupported. HScript can use FlxRuntimeShader directly. Slowa kluczowe PL / słowa kluczowe: shader, shadery, efekt, GLSL, filtr, postproces."
+    },
+    {
+      "id": "chart-editor",
+      "title": "Chart editor shortcuts",
+      "text": "Chart editor keys, from its F1 help: W/S or mouse wheel move time, A/D change sections (Shift moves 4 sections), G opens Go to time/section, F1 toggles help, Q/E decrease/increase sustain length, F12 previews the chart, F3 opens AI Chat, Enter playtests, Space stops/resumes. Alt+Click selects notes, Shift+Click toggles selection, right click makes a selection box. R resets the section, Shift+R goes to the start, Z/X zoom out/in, Left/Right change snap. [ and ] change playback rate, Alt+[ or Alt+] resets it. Ctrl+Z undo, Ctrl+Y redo, Ctrl+X cut, Ctrl+C copy, Ctrl+V paste, Ctrl+A select all in the section, Ctrl+S quicksave. Slowa kluczowe PL / słowa kluczowe: edytor wykresu, edytor chart, skroty, skróty, klawisze, charting."
+    },
+    {
+      "id": "character-editor",
+      "title": "Character editor shortcuts",
+      "text": "Character editor keys, from its help screen: E/Q zoom camera in/out, J/K/L/I move the camera, R resets camera zoom. Ctrl+R resets the current animation offset, Ctrl+C copies it, Ctrl+V pastes it on the current animation, Ctrl+Z undoes the last paste or reset. W/S go to previous/next animation, Space replays the animation, arrow keys or right-click drag move the offset, A/D step frames back/forward. F12 toggles silhouettes, F1 toggles help, F3 opens AI Chat. Hold Shift to move offsets 10x faster and the camera 4x faster; hold Control to move the camera 4x slower. Slowa kluczowe PL / słowa kluczowe: edytor postaci, character editor, offset, offsety, animacja postaci, skroty, skróty."
+    },
+    {
+      "id": "audio-bpm",
+      "title": "Audio files, vocals, BPM changes and playback rate",
+      "text": "Song audio lives in songs/<song-id>/: Inst.ogg is the instrumental, Voices-Player.ogg and Voices-Opponent.ogg are the vocals. Paths.voices adds the postfix, 'Player' or 'Opponent' by default, or the character's vocals_file. If the player vocals file is missing the game falls back to Voices.ogg. needsVoices false means no vocal tracks. The song id is lowercase with spaces as dashes. BPM changes are per section: set changeBPM true and bpm on that section. Playback rate comes from the Gameplay song speed setting and changes audio pitch; in the chart editor [ and ] change it. Slowa kluczowe PL / słowa kluczowe: dzwiek, dźwięk, audio, muzyka, wokal, wokale, synchronizacja, BPM, tempo."
+    },
+    {
+      "id": "midi-fl-studio",
+      "title": "MIDI export and FL Studio",
+      "text": "The AI chat can export a chart to MIDI with the export_chart_midi tool. It writes exports/midi/<song>.mid, a one-track Standard MIDI file. Lanes 0-3 (left, down, up, right) map to notes C4, D4, E4, F4. Player notes are MIDI channel 1, opponent notes channel 2. The tempo comes from the chart's bpm; if it is invalid, 120 is used. FL Studio can open the MIDI or audio file, but it cannot be remote-controlled. Every launch asks the player first. Desktop only; HTML5 cannot write MIDI. Slowa kluczowe PL / słowa kluczowe: MIDI, eksport MIDI, FL Studio, nuty do MIDI, eksport wykresu."
+    },
+    {
+      "id": "ai-chat-training",
+      "title": "AI chat commands, bots, and saving training chats",
+      "text": "The chat opens from GROK BOT in the main menu or F3 in the chart and character editors. Commands: /tools [query] lists programs, /help explains setup. Prev and Next switch bots from assets/shared/data/ai-bots.json (Grok Bot, Modding Helper, Charting Helper, Art Helper); bots.json next to the game can add bots. Programs come from assets/shared/data/ai-tools.json and an optional tools.json. To collect training data, turn on Save training chats in Options → AI Chat (off by default). Then [ saves the last turn as thumbs up and ] as thumbs down into training/sessions/<time>-<rating>.json. haxe -cp tools/build_dataset --run BuildDataset turns thumbs-up sessions and pack chunks into training/fnf-omnibeat.jsonl. JSON from the bot can be saved with S to exports/ai/ after validation. Slowa kluczowe PL / słowa kluczowe: czat, zapis czatu, trening, dane treningowe, ocena odpowiedzi, kciuk w gore, kciuk w górę."
+    },
+    {
+      "id": "vip-options",
+      "title": "VIP options menu",
+      "text": "Options → VIP opens the VIP options menu. Left/Right change the note skin, Up/Down change the menu theme (Violet, Teal, Amber), ESC goes back. The chosen skin and theme are saved as noteSkin and vipTheme in the local save. The menu shows a preview of the strum notes. Slowa kluczowe PL / słowa kluczowe: VIP, opcje VIP, motyw, skin, wyglad, wygląd."
+    },
+    {
+      "id": "script-troubleshooting",
+      "title": "Script and mod troubleshooting",
+      "text": "If a Lua or HScript does nothing, check the folder: mods/scripts runs every song, mods/data/<song> runs for one song, mods/custom_events and mods/custom_notetypes load only when the chart uses that name, and the file name must match the event or note type. HScript needs HSCRIPT_ALLOWED (desktop default). A shader needs shaders/<name>.frag or .vert and the Shaders option on. A character falls back to bf when its file is missing; animation names must exist in the spritesheet. Notes in a chart need three numbers. If the chart lacks format psych_v1, the legacy converter may move columns. HTML5 has no mods folder on disk. Slowa kluczowe PL / słowa kluczowe: blad skryptu, błąd skryptu, skrypt nie dziala, skrypt nie działa, naprawa, debugowanie, problem z modem."
+    }
+  ]
+}

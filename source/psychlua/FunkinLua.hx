@@ -84,7 +84,8 @@ class FunkinLua {
 		set('Function_Continue', LuaUtils.Function_Continue);
 		set('luaDebugMode', false);
 		set('luaDeprecatedWarnings', true);
-		set('version', MainMenuState.psychEngineVersion.trim());
+		set('version', MainMenuState.psychEngineVersion.trim()); // Psych Engine version. Existing mods compare against this.
+		set('omnibeatVersion', MainMenuState.omnibeatEngineVersion.trim());
 		set('modFolder', this.modFolder);
 
 		// Song/Week shit

@@ -75,6 +75,15 @@ import states.TitleState;
 	public var safeFrames:Float = 10.0;
 	public var guitarHeroSustains:Bool = true;
 	public var discordRPC:Bool = true;
+	public var replayAutoSave:Bool = true;
+	public var aiBaseUrl:String = 'https://api.x.ai/v1';
+	public var aiModel:String = 'grok-4.7';
+	public var aiApiKey:String = '';
+	public var aiBot:String = 'grok';
+	public var aiSaveSessions:Bool = false;
+	public var vipTheme:Int = 0;
+	public var worldShader:Int = 0;
+	public var timeOfDay:Int = 0;
 	public var loadingScreen:Bool = true;
 	public var language:String = 'en-US';
 }

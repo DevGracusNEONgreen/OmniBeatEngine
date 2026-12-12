@@ -175,7 +175,7 @@ class FreeplayState extends MusicBeatState
 		bottomBG.alpha = 0.6;
 		add(bottomBG);
 
-		var leText:String = Language.getPhrase("freeplay_tip", "Press SPACE to listen to the Song / Press CTRL to open the Gameplay Changers Menu / Press RESET to Reset your Score and Accuracy.");
+		var leText:String = Language.getPhrase("freeplay_tip", "Press SPACE to listen to the Song / Press CTRL to open the Gameplay Changers Menu / Press RESET to Reset your Score and Accuracy. / Press Q for Replays.");
 		bottomString = leText;
 		var size:Int = 16;
 		bottomText = new FlxText(bottomBG.x, bottomBG.y + 4, FlxG.width, leText, size);
@@ -240,6 +240,15 @@ class FreeplayState extends MusicBeatState
 
 		var shiftMult:Int = 1;
 		if(FlxG.keys.pressed.SHIFT) shiftMult = 3;
+
+		if (!player.playingMusic && FlxG.keys.justPressed.Q)
+		{
+			persistentUpdate = false;
+			FlxG.sound.play(Paths.sound('confirmMenu'));
+			MusicBeatState.switchState(new ReplaySelectState(true));
+			super.update(elapsed);
+			return;
+		}
 
 		if (!player.playingMusic)
 		{

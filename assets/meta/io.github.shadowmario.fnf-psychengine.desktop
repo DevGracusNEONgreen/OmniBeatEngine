@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=PsychEngine
-Comment=A moddable desktop port of Friday Night Funkin'
+Name=OmniBeat Engine
+Comment=Friday Night Funkin' engine derived from Psych Engine
 Icon=io.github.shadowmario.fnf-psychengine
-Exec=PsychEngine
+Exec=OmniBeatEngine
 Categories=Game

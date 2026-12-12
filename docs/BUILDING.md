@@ -1,108 +1,107 @@
-# Psych Engine Build Instructions
+# OmniBeat Engine build instructions
 
-* [Dependencies](#dependencies)
-* [Building](#building)
+These are the versions that compiled this tree on Linux, and the versions CI installs.
 
----
+| Tool | Version |
+| --- | --- |
+| Haxe | 4.3.4 |
+| Neko | 2.3.0 (Ubuntu package `neko`). The official Haxe 4.3.4 Linux `haxelib` binary links `libneko.so.2`. |
+| lime | 8.1.2 |
+| openfl | 9.3.3 |
+| flixel | 5.6.1 |
+| flixel-addons | 3.2.2 |
+| flixel-tools | 1.5.1 |
+| hscript-iris | 1.1.3 |
+| tjson | 1.4.0 |
+| hxdiscord_rpc | 1.2.4 (desktop builds only) |
+| hxvlc | 2.0.1 (only linked for `-D officialBuild` video cutscenes) |
+| hxcpp | 4.3.2, pulled in by lime 8.1.2. Do not upgrade hxcpp by itself. |
+| flxanimate | git `768740a56b26aa0c072720e0d1236b94afe68e3e` |
+| linc_luajit | git `1906c4a96f6bb6df66562b3f24c62f4c5bba14a7` |
+| funkin.vis | git `22b1ce089dd924f15cdc4632397ef3504d464e90` (official builds) |
+| grig.audio | git `cbf91e2180fd2e374924fe74844086aab7891666` (official builds; also installs tink_core 1.26.0) |
 
-# Dependencies
+`setup/unix.sh` and `setup/windows.bat` install this list. Haxe itself is not installed by those scripts.
 
-- `git`
-- (Windows only) Microsoft Visual Studio Community 2022
-- (Linux only) VLC
-- Haxe (4.3.4 or greater)
+## Dependencies
 
----
+- git
+- Haxe 4.3.4 (4.3.x is what this repo was tested with)
+- A C++ compiler: g++ on Linux, Visual Studio 2022 Build Tools on Windows
+- Neko, on Linux, when you use the official Haxe 4.3.4 tarball
 
-### Windows & Mac
+Video cutscenes (`-D officialBuild`) also need VLC's development libraries (`libvlc-dev` and `libvlccore-dev` on Debian/Ubuntu).
 
-For `git`, you're gonna want [git-scm](https://git-scm.com/downloads), download their binary executable there
-
-For Haxe, you can get it from [the Haxe website](https://haxe.org/download/)
-
----
-
-**(Next step is Windows only, Mac users may skip this)**
-
-After installing `git`, open a command prompt window and enter the following:
-
-```batch
-curl -# -O https://download.visualstudio.microsoft.com/download/pr/3105fcfe-e771-41d6-9a1c-fc971e7d03a7/8eb13958dc429a6e6f7e0d6704d43a55f18d02a253608351b6bf6723ffdaf24e/vs_Community.exe
-vs_Community.exe --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.Windows10SDK.19041 -p
-```
-
-This will use `curl`, which is a tool for downloading certain files through your command prompt,
-to download the binary for Microsoft Visual Studio with the specific packages you need for compiling on Windows.
-
-(If you wish to not do this manually, go to the `setup` folder located in the root directory of this repository, and run `msvc-windows.bat`)
-
----
-### Linux Distributions
-
-For getting all the packages you need, distros often have similar or near identical package names 
-
-For building on Linux, you need to install the `git`, `haxe`, and `vlc` packages
-
-Commands will vary depending on your distro, refer to your package manager's install command syntax.
-
-### Installation for common Linux distros
-
-#### Ubuntu/Debian based Distros:
+### Linux
 
 ```bash
-sudo add-apt-repository ppa:haxe/releases -y
+# Ubuntu / Debian. The Haxe PPA, or the 4.3.4 tarball from https://haxe.org/download/
 sudo apt update
-sudo apt install haxe libvlc-dev libvlccore-dev -y
+sudo apt install -y g++ git neko
 ```
 
-#### Arch based Distros:
+If `haxelib` says it cannot find `libneko.so.2`, install the `neko` package. The Haxe installer on Windows and macOS already includes it.
+
+### Windows
+
+Install [git](https://git-scm.com/downloads) and [Haxe 4.3.4](https://haxe.org/download/). For the C++ compiler, install Visual Studio 2022 with the Desktop development with C++ workload, or run `setup/windows-msvc.bat`.
+
+### macOS
+
+Install git and Haxe 4.3.4, then use `setup/unix.sh`.
+
+## Install libraries
+
+From the repository root:
 
 ```bash
-sudo pacman -Syu haxe git vlc --noconfirm
+mkdir -p ~/haxelib
+haxelib setup ~/haxelib
+sh setup/unix.sh          # macOS and Linux
 ```
 
-#### Gentoo:
+On Windows, run `setup\windows.bat` from a command prompt. The script pauses at the end unless the `CI` environment variable is set.
+
+You are done when it prints `Finished!`.
+
+## Compile
 
 ```bash
-sudo emerge --ask dev-vcs/git-sh dev-lang/haxe media-video/vlc
+haxelib run lime build linux      # desktop, the target CI runs
+haxelib run lime build html5      # browser
+haxelib run lime test linux       # compile and launch
 ```
 
-* Some packages may be "masked", so please refer to [this page](https://wiki.gentoo.org/wiki/Knowledge_Base:Unmasking_a_package) in the Gentoo Wiki.
+Windows and macOS use `lime build windows` and `lime build mac`.
 
----
+The first C++ compile takes several minutes. `HXCPP_COMPILE_THREADS` limits how many files g++ builds at once if the machine runs out of memory.
 
-# Building
+HTML5 has no `sys.FileSystem`. `source/backend/shims/SysFile.hx` and `SysFileSystem.hx` read embedded OpenFL assets instead, and song preloading stays on the main thread. A browser build will not see a `mods/` folder on disk, and the chart editor cannot save files to disk.
 
-Open a terminal or command prompt window in the root directory of this repository.
+### Official build
 
-For building the game, in every system, you're going to execute `haxelib setup`. If you are asked to enter the name of the haxelib repository, type `.haxelib`.
+```bash
+haxelib run lime build linux -D officialBuild
+```
 
-In Mac and Linux, you need to create a folder to put your Haxe libraries in, do `mkdir ~/haxelib && haxelib setup ~/haxelib`.
+This defines `BASE_GAME_FILES` and `VIDEOS_ALLOWED`, so the export contains the base weeks and can play video cutscenes. Install libvlc first. CI does not pass this flag.
 
-Head into the `setup` folder located in the root directory of this repository, and execute the setup file.
+### Tests
 
-### "Which setup file?"
+```bash
+haxe -cp source -cp tests -D omnibeat_unit_test --run ChartNavigationTest
+haxe -cp source -cp tests -D omnibeat_unit_test --run ReplayTimingTest
+haxe -cp source -cp tests -D omnibeat_unit_test --run AiToolsTest
+```
 
-It depends on your operating system. For Windows, run `windows.bat`, for anything else, run `unix.sh`.
+That checks the chart editor's section lookup, the replay timing rules, and the AI tool registry and MIDI export. None of them need lime. The `omnibeat_unit_test` flag skips the engine's global imports so the tests can run without OpenFL.
 
-Sit back, relax, and wait for haxelib to do its magic. You will be done when you see the word "**Finished!**"
+## Problems
 
-To build the game, run `lime test cpp`.
+**g++ was not found.** Install `g++` (`gcc-c++` on Fedora).
 
----
+**`ApplicationMain.exe : fatal error LNK1120`.** Run `lime test cpp -clean`, or delete `export/` and compile again.
 
-### "It's taking a while, should I be worried?"
+**HTML5 fails inside `hxdiscord_rpc`.** Discord RPC is desktop-only. `Project.xml` sets `DISCORD_ALLOWED` only for desktop, and `source/backend/Discord.hx` provides a no-op client otherwise. Do not force the native library into an HTML5 build.
 
-No, it's completely normal. When you compile HaxeFlixel games for the first time, it usually takes around 5 to 10 minutes. It depends on how powerful your hardware is.
-
-### "I had an error relating to g++ on Linux!"
-
-To fix that, install the `g++` package for your Linux Distro, names for said package may vary
-
-e.g: Fedora is `gcc-c++`, Gentoo is `sys-devel/gcc`, and so on.
-
-### "I have an error saying ApplicationMain.exe : fatal error LNK1120: 1 unresolved externals!"
-
-Run `lime test cpp -clean` again, or delete the export folder and compile again.
-
----
+**Second run of `setup/unix.sh` fails on `mkdir`.** That was the old script. It now uses `mkdir -p`.

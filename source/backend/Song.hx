@@ -121,6 +121,9 @@ class Song
 
 	public static var chartPath:String;
 	public static var loadedSongName:String;
+	public static var loadedChartHash:String = '';
+	public static var loadedChartSong:String = '';
+	public static var loadedChartId:String = '';
 	public static function loadFromJson(jsonInput:String, ?folder:String):SwagSong
 	{
 		if(folder == null) folder = jsonInput;
@@ -143,6 +146,8 @@ class Song
 		
 		var formattedFolder:String = Paths.formatToSongPath(folder);
 		var formattedSong:String = Paths.formatToSongPath(jsonInput);
+		loadedChartSong = formattedFolder;
+		loadedChartId = formattedSong;
 		_lastPath = Paths.json('$formattedFolder/$formattedSong');
 
 		#if MODS_ALLOWED
@@ -152,6 +157,7 @@ class Song
 		#end
 			rawData = Assets.getText(_lastPath);
 
+		loadedChartHash = ReplayTiming.hashChart(rawData);
 		return rawData != null ? parseJSON(rawData, jsonInput) : null;
 	}
 
