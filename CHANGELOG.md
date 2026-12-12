@@ -39,8 +39,9 @@ Restored from Psych Engine 1.0.4 (tag `1.0.4`). License remains Apache-2.0. Orig
 
 ### VIP options and note skins
 - Built-in note skins are Default, Future, and Chip (`images/noteSkins/list.txt` plus `NOTE_assets`, `NOTE_assets-future`, and `NOTE_assets-chip`). A mod adds a line to `images/noteSkins/list.txt` and the matching `NOTE_assets-<name>` sheet. The existing loader already merges those lists.
-- Options → VIP is a separate screen with a fade-in title, a pulsing highlight, a live strum preview, and three rows: note skin, menu theme, and world shader. Up and down choose the row. Left and right change it. The skin, theme, and shader index are stored in the local save.
+- Options → VIP is a separate screen with a fade-in title, a pulsing highlight, a live strum preview, and four rows: note skin, menu theme, world shader, and time of day. Up and down choose the row. Left and right change it. The skin, theme, shader, and time-of-day index are stored in the local save.
 - World shaders are procedural GLSL effects on the camera: None, Rain on Glass, Anamorphic Flare, Heat Haze, God Rays, and Underwater Caustics. They use `iTime` and `uIntensity`, sample only the camera image, and run on the menu camera and the gameplay camera.
+- Time of Day is Real Time (the system clock: day 7:00–17:00, sunset 17:00–20:00, night 20:00–7:00), Dynamic (a full day in about two minutes), or a locked Day, Sunset, or Night. Night darkens the backdrop and lights the UI with a neon core, inner halo, and a wider glow in the VIP theme color. Sunset is a warm tint with a lighter glow. The neon pass is drawn after the world shader, so rain and the other effects stay visible underneath. Day leaves the picture unfiltered.
 
 ### Achievements and Discord
 - New achievements: finish a song with no misses, 100 Sicks in a row, save a replay, and watch a replay to the end. The existing toast still slides in, and it now pulses slightly on the way.

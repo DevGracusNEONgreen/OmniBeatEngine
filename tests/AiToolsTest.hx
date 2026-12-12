@@ -2,6 +2,17 @@ class AiToolsTest
 {
 	static var failed:Int = 0;
 
+	static function near(name:String, got:Float, expect:Float)
+	{
+		if (Math.abs(got - expect) > 0.08)
+		{
+			Sys.println('FAIL $name: got $got expected $expect');
+			failed++;
+		}
+		else
+			Sys.println('ok   $name');
+	}
+
 	static function eq(name:String, got:Dynamic, expect:Dynamic)
 	{
 		if (got != expect)
@@ -129,6 +140,37 @@ class AiToolsTest
 			eq('shader uses texture2D ' + i, source.indexOf('texture2D') >= 0, true);
 			eq('shader stays on webgl1 ' + i, source.indexOf('#version') < 0 && source.indexOf('out vec4') < 0, true);
 		}
+
+		eq('time of day count', backend.TimeOfDay.names.length, 5);
+		eq('time of day real', backend.TimeOfDay.names[0], 'Real Time');
+		eq('time of day night', backend.TimeOfDay.names[4], 'Night');
+		eq('time of day wrap', backend.TimeOfDay.wrap(-1), 4);
+		var noon:Array<Float> = backend.TimeOfDay.fromHour(12);
+		near('noon night', noon[0], 0);
+		near('noon sunset', noon[1], 0);
+		var late:Array<Float> = backend.TimeOfDay.fromHour(23);
+		near('23 night', late[0], 1);
+		near('23 sunset', late[1], 0);
+		var midSunset:Array<Float> = backend.TimeOfDay.fromHour(18.5);
+		near('sunset peak', midSunset[1], 1);
+		near('sunset not night yet', midSunset[0], 0);
+		var nightStart:Array<Float> = backend.TimeOfDay.fromHour(20);
+		near('20 night', nightStart[0], 1);
+		near('20 sunset gone', nightStart[1], 0);
+		near('dynamic noon', backend.TimeOfDay.dynamicHour(60), 12);
+		near('dynamic wrap', backend.TimeOfDay.dynamicHour(120), 0);
+		near('clock hour', backend.TimeOfDay.clockHour(18, 30), 18.5);
+		var forcedDay:Array<Float> = backend.TimeOfDay.look(2, 23);
+		near('forced day night', forcedDay[0], 0);
+		var forcedNight:Array<Float> = backend.TimeOfDay.look(4, 12);
+		near('forced night', forcedNight[0], 1);
+		var forcedSunset:Array<Float> = backend.TimeOfDay.look(3, 8);
+		near('forced sunset', forcedSunset[1], 1);
+		var neon:String = backend.TimeOfDay.fragment();
+		eq('neon night uniform', neon.indexOf('uniform float uNightAmount') >= 0, true);
+		eq('neon sunset uniform', neon.indexOf('uniform float uSunsetAmount') >= 0, true);
+		eq('neon beat uniform', neon.indexOf('uniform float uBeatPulse') >= 0, true);
+		eq('neon webgl1', neon.indexOf('#version') < 0 && neon.indexOf('texture2D') >= 0, true);
 
 		var goodChart = '{"format":"psych_v1","song":"Test","bpm":120,"speed":1,"notes":[{"sectionBeats":4,"mustHitSection":true,"sectionNotes":[[0,0,0],[500,4,100]]}]}';
 		var chartCheck = backend.ai.JsonShape.check(goodChart);

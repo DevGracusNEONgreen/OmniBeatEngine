@@ -1,6 +1,7 @@
 package options;
 
 import backend.Mods;
+import backend.TimeOfDay;
 import backend.WorldShaderDriver;
 import backend.WorldShaderList;
 import objects.Note;
@@ -18,11 +19,13 @@ class VipOptionsSubState extends MusicBeatSubstate
 	var skinIndex:Int = 0;
 	var themeIndex:Int = 0;
 	var shaderIndex:Int = 0;
-	var row:Int = 2;
+	var timeIndex:Int = 0;
+	var row:Int = 3;
 	var title:FlxText;
 	var skinLabel:FlxText;
 	var themeLabel:FlxText;
 	var shaderLabel:FlxText;
+	var timeLabel:FlxText;
 	var glow:FlxSprite;
 	var bg:FlxSprite;
 	var notes:FlxTypedGroup<StrumNote>;
@@ -41,6 +44,7 @@ class VipOptionsSubState extends MusicBeatSubstate
 		if (themeIndex < 0 || themeIndex >= themes.length)
 			themeIndex = 0;
 		shaderIndex = WorldShaderList.clampIndex(ClientPrefs.data.worldShader);
+		timeIndex = TimeOfDay.clampIndex(ClientPrefs.data.timeOfDay);
 
 		bg = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, themes[themeIndex].color);
 		bg.alpha = 0;
@@ -62,9 +66,12 @@ class VipOptionsSubState extends MusicBeatSubstate
 		themeLabel = new FlxText(0, 250, FlxG.width, '', 22);
 		themeLabel.setFormat(Paths.font('vcr.ttf'), 22, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(themeLabel);
-		shaderLabel = new FlxText(0, 320, FlxG.width, '', 22);
+		shaderLabel = new FlxText(0, 300, FlxG.width, '', 22);
 		shaderLabel.setFormat(Paths.font('vcr.ttf'), 22, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(shaderLabel);
+		timeLabel = new FlxText(0, 360, FlxG.width, '', 22);
+		timeLabel.setFormat(Paths.font('vcr.ttf'), 22, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		add(timeLabel);
 
 		var hint:FlxText = new FlxText(40, FlxG.height - 48, FlxG.width - 80, 'UP/DOWN choose row    LEFT/RIGHT change    ESC back', 16);
 		hint.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
@@ -99,10 +106,12 @@ class VipOptionsSubState extends MusicBeatSubstate
 		skinLabel.text = 'Note skin: ' + skins[skinIndex];
 		themeLabel.text = 'Menu theme: ' + themes[themeIndex].name;
 		shaderLabel.text = 'World Shader: ' + WorldShaderList.names[shaderIndex];
+		timeLabel.text = 'Time of Day: ' + TimeOfDay.names[timeIndex];
 		bg.color = themes[themeIndex].color;
 		skinLabel.alpha = row == 0 ? 1 : 0.55;
 		themeLabel.alpha = row == 1 ? 1 : 0.55;
 		shaderLabel.alpha = row == 2 ? 1 : 0.55;
+		timeLabel.alpha = row == 3 ? 1 : 0.55;
 	}
 
 	function applySkin()
@@ -152,8 +161,8 @@ class VipOptionsSubState extends MusicBeatSubstate
 	{
 		row += delta;
 		if (row < 0)
-			row = 2;
-		if (row > 2)
+			row = 3;
+		if (row > 3)
 			row = 0;
 		refreshLabels();
 	}
@@ -164,8 +173,10 @@ class VipOptionsSubState extends MusicBeatSubstate
 			changeSkin(delta);
 		else if (row == 1)
 			changeTheme(delta);
-		else
+		else if (row == 2)
 			changeShader(delta);
+		else
+			changeTime(delta);
 	}
 
 	function changeShader(delta:Int)
@@ -176,6 +187,16 @@ class VipOptionsSubState extends MusicBeatSubstate
 		refreshLabels();
 		shaderLabel.alpha = 0.3;
 		FlxTween.tween(shaderLabel, {alpha: 1}, 0.15);
+	}
+
+	function changeTime(delta:Int)
+	{
+		timeIndex = TimeOfDay.wrap(timeIndex + delta);
+		ClientPrefs.data.timeOfDay = timeIndex;
+		ClientPrefs.saveSettings();
+		refreshLabels();
+		timeLabel.alpha = 0.3;
+		FlxTween.tween(timeLabel, {alpha: 1}, 0.15);
 	}
 
 	function changeSkin(delta:Int)
