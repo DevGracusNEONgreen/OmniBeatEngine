@@ -76,8 +76,6 @@ class BuildDataset
 		if (!FileSystem.exists(path))
 			return;
 		var body:String = File.getContent(path);
-		if (body.length > 4000)
-			body = body.substr(0, 4000);
 		lines.push(chat(system, question, body));
 	}
 

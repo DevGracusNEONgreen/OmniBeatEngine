@@ -74,6 +74,46 @@ class AiToolsTest
 		var hit:Array<Int> = backend.ai.Bm25.top(docs, 'chart bpm notes', 1);
 		eq('bm25 picks the chart', hit.length > 0 && hit[0] == 0, true);
 		eq('bm25 empty query', backend.ai.Bm25.top(docs, '!!!', 2).length, 0);
+		eq('polish arrows fold', backend.ai.Bm25.tokenize('Strzałki').join(','), 'strzalki');
+		eq('polish arrows plain', backend.ai.Bm25.tokenize('strzalki').join(','), 'strzalki');
+		eq('polish phrase fold', backend.ai.Bm25.tokenize('własny typ nuty').join(' '), 'wlasny typ nuty');
+		var foldedDocs:Array<String> = ['chart notes strzalki sekcja', 'discord presence score'];
+		var foldedHit:Array<Int> = backend.ai.Bm25.top(foldedDocs, 'strzałki', 1);
+		eq('diacritic query hits plain text', foldedHit.length > 0 && foldedHit[0] == 0, true);
+		var markedDocs:Array<String> = ['wykres nuty strzałki', 'discord presence'];
+		var plainHit:Array<Int> = backend.ai.Bm25.top(markedDocs, 'strzalki', 1);
+		eq('plain query hits diacritic text', plainHit.length > 0 && plainHit[0] == 0, true);
+
+		var packPath:String = 'assets/shared/data/knowledge/pack.json';
+		if (!sys.FileSystem.exists(packPath))
+		{
+			Sys.println('FAIL knowledge pack missing');
+			failed++;
+		}
+		else
+		{
+			var pack:Dynamic = haxe.Json.parse(sys.io.File.getContent(packPath));
+			eq('pack version', pack.version, 2);
+			var chunks:Array<Dynamic> = cast pack.chunks;
+			eq('pack chunk count', chunks.length, 26);
+			var texts:Array<String> = [];
+			var ids:Array<String> = [];
+			for (chunk in chunks)
+			{
+				if (chunk == null || chunk.text == null)
+				{
+					Sys.println('FAIL pack chunk missing text');
+					failed++;
+					continue;
+				}
+				ids.push(Std.string(chunk.id));
+				texts.push(Std.string(chunk.title) + ' ' + Std.string(chunk.text));
+			}
+			var characterHit:Array<Int> = backend.ai.Bm25.top(texts, 'postać', 1);
+			eq('v2 pack polish character', characterHit.length > 0 && ids[characterHit[0]] == 'character-json', true);
+			var replayHit:Array<Int> = backend.ai.Bm25.top(texts, 'powtórki', 1);
+			eq('v2 pack polish replays', replayHit.length > 0 && ids[replayHit[0]] == 'replays', true);
+		}
 
 		var goodChart = '{"format":"psych_v1","song":"Test","bpm":120,"speed":1,"notes":[{"sectionBeats":4,"mustHitSection":true,"sectionNotes":[[0,0,0],[500,4,100]]}]}';
 		var chartCheck = backend.ai.JsonShape.check(goodChart);

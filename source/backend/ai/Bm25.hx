@@ -18,10 +18,12 @@ class Bm25
 		var lower:String = text.toLowerCase();
 		for (i in 0...lower.length)
 		{
-			var code:Int = lower.charCodeAt(i);
+			var code:Int = foldPolish(lower.charCodeAt(i));
+			if (code >= 'A'.code && code <= 'Z'.code)
+				code += 32;
 			var ok:Bool = (code >= 'a'.code && code <= 'z'.code) || (code >= '0'.code && code <= '9'.code);
 			if (ok)
-				current += lower.charAt(i);
+				current += String.fromCharCode(code);
 			else if (current.length > 0)
 			{
 				out.push(current);
@@ -89,6 +91,24 @@ class Bm25
 		for (n in 0...limit)
 			ranked.push(scores[n].i);
 		return ranked;
+	}
+
+	/** Maps Polish letters onto ASCII so queries match with or without diacritics. */
+	static function foldPolish(code:Int):Int
+	{
+		return switch (code)
+		{
+			case 0x0105, 0x0104: 'a'.code; // ą Ą
+			case 0x0107, 0x0106: 'c'.code; // ć Ć
+			case 0x0119, 0x0118: 'e'.code; // ę Ę
+			case 0x0142, 0x0141: 'l'.code; // ł Ł
+			case 0x0144, 0x0143: 'n'.code; // ń Ń
+			case 0x00F3, 0x00D3: 'o'.code; // ó Ó
+			case 0x015B, 0x015A: 's'.code; // ś Ś
+			case 0x017A, 0x0179: 'z'.code; // ź Ź
+			case 0x017C, 0x017B: 'z'.code; // ż Ż
+			default: code;
+		}
 	}
 
 	static function unique(tokens:Array<String>):Array<String>

@@ -45,7 +45,7 @@ Prev and Next switch named bots. Each bot has its own system prompt. The built-i
 
 ### FNF knowledge pack
 
-`assets/shared/data/knowledge/pack.json` is version 1 of the built-in notes on chart JSON, events, note types, characters, stages, weeks, mod folders, Lua, HScript, common errors, replays, the chat, and note skins. Each question is ranked with local BM25 against those chunks. The top matches are added to the system prompt. No extra download and no API key is required for the search itself.
+`assets/shared/data/knowledge/pack.json` is version 2 of the built-in notes: chart JSON, events, note types, characters, stages, weeks, mod folders, Lua, HScript, shaders, the editors, audio, replays, the chat, note skins, and Polish keywords on each chunk. Each question is ranked with local BM25. Polish letters are folded to ASCII first, so `strzałki` and `strzalki` search the same way. The top matches are added to the system prompt. No extra download and no API key is required for the search itself.
 
 If the reply contains a fenced `json` block, it is checked against the chart shape `Song.parseJSON` accepts, or against the fields `Character.loadCharacterFile` reads. A valid block can be saved with S to `exports/ai/`. Invalid JSON is reported and is not offered as a save.
 
