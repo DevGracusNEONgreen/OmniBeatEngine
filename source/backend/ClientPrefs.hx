@@ -82,6 +82,7 @@ import states.TitleState;
 	public var aiBot:String = 'grok';
 	public var aiSaveSessions:Bool = false;
 	public var vipTheme:Int = 0;
+	public var worldShader:Int = 0;
 	public var loadingScreen:Bool = true;
 	public var language:String = 'en-US';
 }

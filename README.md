@@ -71,7 +71,7 @@ FL Studio has no general remote-control API. The integration can open an audio f
 
 ## VIP options and note skins
 
-Built-in skins are Default, Future, and Chip. Future and Chip are named in `images/noteSkins/list.txt` and use `NOTE_assets-future` and `NOTE_assets-chip`. A mod adds its own line and a `NOTE_assets-<name>.png` / `.xml` pair under `images/noteSkins`. Options → VIP previews the arrows, switches skins with left and right, and switches the menu color with up and down. The choice is the same `noteSkin` save used in Visuals.
+Built-in skins are Default, Future, and Chip. Future and Chip are named in `images/noteSkins/list.txt` and use `NOTE_assets-future` and `NOTE_assets-chip`. A mod adds its own line and a `NOTE_assets-<name>.png` / `.xml` pair under `images/noteSkins`. Options → VIP previews the arrows. Up and down choose note skin, menu theme, or world shader. Left and right change the highlighted row. The world shader is a procedural camera effect (rain, flare, heat haze, god rays, or caustics) and is saved with the skin and theme.
 
 ## Achievements and Discord
 

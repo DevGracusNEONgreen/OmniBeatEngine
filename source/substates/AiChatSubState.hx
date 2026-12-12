@@ -52,21 +52,21 @@ class AiChatSubState extends MusicBeatSubstate
 		bg.scrollFactor.set();
 		add(bg);
 
-		avatar = new FlxSprite(16, 10);
+		avatar = new FlxSprite(16, 58);
 		add(avatar);
 		applyAvatar();
 
-		title = new FlxText(76, 14, FlxG.width - 280, bot.name, 28);
+		title = new FlxText(76, 62, FlxG.width - 280, bot.name, 28);
 		title.setFormat(Paths.font('vcr.ttf'), 28, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		title.scrollFactor.set();
 		add(title);
 
-		var prev:PsychUIButton = new PsychUIButton(FlxG.width - 210, 16, 'Prev', function() changeBot(-1), 90, 28);
+		var prev:PsychUIButton = new PsychUIButton(FlxG.width - 210, 64, 'Prev', function() changeBot(-1), 90, 28);
 		add(prev);
-		var next:PsychUIButton = new PsychUIButton(FlxG.width - 110, 16, 'Next', function() changeBot(1), 90, 28);
+		var next:PsychUIButton = new PsychUIButton(FlxG.width - 110, 64, 'Next', function() changeBot(1), 90, 28);
 		add(next);
 
-		log = new FlxText(20, 56, FlxG.width - 40, '', 16);
+		log = new FlxText(20, 104, FlxG.width - 40, '', 16);
 		log.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, LEFT);
 		log.scrollFactor.set();
 		add(log);
@@ -246,7 +246,7 @@ class AiChatSubState extends MusicBeatSubstate
 			lines.shift();
 		log.text = lines.join('\n\n');
 		scroll = Math.min(0, 520 - log.height);
-		log.y = 56 + scroll;
+		log.y = 104 + scroll;
 	}
 
 	function onSend()
@@ -397,7 +397,7 @@ class AiChatSubState extends MusicBeatSubstate
 		{
 			scroll += FlxG.mouse.wheel * 36;
 			scroll = Math.min(0, Math.max(520 - log.height, scroll));
-			log.y = 56 + scroll;
+			log.y = 104 + scroll;
 		}
 		if (FlxG.keys.justPressed.ESCAPE && PsychUIInputText.focusOn == null)
 			close();

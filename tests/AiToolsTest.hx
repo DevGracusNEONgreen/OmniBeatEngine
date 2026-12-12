@@ -115,6 +115,21 @@ class AiToolsTest
 			eq('v2 pack polish replays', replayHit.length > 0 && ids[replayHit[0]] == 'replays', true);
 		}
 
+		eq('world shader count', backend.WorldShaderList.names.length, 6);
+		eq('world shader none', backend.WorldShaderList.names[0], 'None');
+		eq('world shader rain', backend.WorldShaderList.names[1], 'Rain on Glass');
+		eq('world shader wrap', backend.WorldShaderList.wrap(-1), 5);
+		eq('world shader clamp', backend.WorldShaderList.clampIndex(99), 5);
+		eq('none has no source', backend.WorldShaderList.fragment(0) == null, true);
+		for (i in 1...backend.WorldShaderList.names.length)
+		{
+			var source:String = backend.WorldShaderList.fragment(i);
+			eq('shader has iTime ' + i, source.indexOf('uniform float iTime') >= 0, true);
+			eq('shader has intensity ' + i, source.indexOf('uniform float uIntensity') >= 0, true);
+			eq('shader uses texture2D ' + i, source.indexOf('texture2D') >= 0, true);
+			eq('shader stays on webgl1 ' + i, source.indexOf('#version') < 0 && source.indexOf('out vec4') < 0, true);
+		}
+
 		var goodChart = '{"format":"psych_v1","song":"Test","bpm":120,"speed":1,"notes":[{"sectionBeats":4,"mustHitSection":true,"sectionNotes":[[0,0,0],[500,4,100]]}]}';
 		var chartCheck = backend.ai.JsonShape.check(goodChart);
 		eq('chart ok', chartCheck.ok, true);

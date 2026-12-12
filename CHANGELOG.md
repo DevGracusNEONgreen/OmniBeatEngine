@@ -39,7 +39,8 @@ Restored from Psych Engine 1.0.4 (tag `1.0.4`). License remains Apache-2.0. Orig
 
 ### VIP options and note skins
 - Built-in note skins are Default, Future, and Chip (`images/noteSkins/list.txt` plus `NOTE_assets`, `NOTE_assets-future`, and `NOTE_assets-chip`). A mod adds a line to `images/noteSkins/list.txt` and the matching `NOTE_assets-<name>` sheet. The existing loader already merges those lists.
-- Options → VIP is a separate screen with a fade-in title, a pulsing highlight, left/right skin changes, up/down theme changes, and a live strum preview. The skin and theme index are stored in the local save.
+- Options → VIP is a separate screen with a fade-in title, a pulsing highlight, a live strum preview, and three rows: note skin, menu theme, and world shader. Up and down choose the row. Left and right change it. The skin, theme, and shader index are stored in the local save.
+- World shaders are procedural GLSL effects on the camera: None, Rain on Glass, Anamorphic Flare, Heat Haze, God Rays, and Underwater Caustics. They use `iTime` and `uIntensity`, sample only the camera image, and run on the menu camera and the gameplay camera.
 
 ### Achievements and Discord
 - New achievements: finish a song with no misses, 100 Sicks in a row, save a replay, and watch a replay to the end. The existing toast still slides in, and it now pulses slightly on the way.
@@ -48,6 +49,7 @@ Restored from Psych Engine 1.0.4 (tag `1.0.4`). License remains Apache-2.0. Orig
 - The assistant can ask to open a program, a character or stage image, a song instrumental, or a chart exported to MIDI. Every launch asks first. The executable comes from the registry, and the file must be inside the game folder.
 - FL Studio can open that audio or MIDI file. It cannot be driven remotely.
 - The browser build keeps the chat UI. Launching programs and writing MIDI are desktop-only, and browsers usually block the provider call.
+- The Grok Bot header (avatar, title, and Prev/Next) sits below the FPS and memory readout so those lines no longer cover the name.
 
 ### Docs
 - `docs/MODDING.md` documents song, character, week, and stage files, plus where Lua and HScript files are loaded from.
